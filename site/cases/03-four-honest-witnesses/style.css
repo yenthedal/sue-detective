@@ -60,3 +60,5 @@ h1 { font-size: clamp(32px, 5.4vw, 50px); margin: 0 0 8px; } h1:focus { outline:
 
 .help { border: 5px solid #5d3d22; max-width: 720px; width: calc(100% - 20px); max-height: calc(100dvh - 20px); overflow: auto; background: #1d1a17; color: var(--chalk); padding: 16px clamp(14px, 4vw, 30px) 24px; } .help::backdrop { background: rgba(10, 6, 3, .8); } .help h2 { margin-top: 0; } .help h2:focus { outline: none; } .help ol { padding-left: 1.4em; margin: 14px 0; } .demo { max-width: 420px; }
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+
+.string { z-index: 0; } .web .clue, .web .cause { position: relative; z-index: 1; } .web .foot { z-index: 2; }

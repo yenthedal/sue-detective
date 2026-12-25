@@ -50,3 +50,5 @@ h1, h2, h3, .btn, .goal, .score, .stamped, .verdict, .words { font-family: FellC
 /* projector */
 @media (min-width: 1600px) and (min-height: 940px) { body { font-size: 27px; } .sheet { max-width: 940px; } .sheet.wide { max-width: 1160px; } .btn { font-size: 27px; } .small, .bar p, .bar .left, .bar .cost, .choice small { font-size: 22px !important; } h2, .choice { font-size: 33px; } h3 { font-size: 26px; } .mark { font-size: 21px; } .note, .says { font-size: 27px; } .tag { font-size: 23px !important; max-width: 230px !important; } .order { font-size: 23px !important; } .board { max-width: 1500px; } }
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; } .calm .flip span:nth-child(-n+2) { visibility: hidden; } .calm .open .tied { opacity: 0; }
+
+.string { z-index: 0; } .web .clue, .web .cause { position: relative; z-index: 1; } .web .foot { z-index: 2; }
