@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case 2 sample: The Pipe That Moved</title>
+<style>html,body{margin:0;height:100%;background:#c79a63;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block}</style>
+</head>
+<body>
+<canvas id="pic" role="img" aria-label="A sunny drawing table from above. A see-through old plan lies slightly crooked over a blue plan of a small town, held by brass weights, with a red pencil, a ruler and a wedding photo."></canvas>
+<script src="brush.js"></script>
+<script src="case-2.js"></script>
+<script>show(2); let w; addEventListener('resize', () => { clearTimeout(w); w = setTimeout(() => show(2), 250); });</script>
+</body>
+</html>

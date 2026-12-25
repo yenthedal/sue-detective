@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case 5 sample: A Quiet Sunday</title>
+<style>html,body{margin:0;height:100%;background:#8c5a3c;overflow:hidden}canvas{position:fixed;inset:0;margin:auto;display:block}</style>
+</head>
+<body>
+<canvas id="pic" role="img" aria-label="A family scrapbook in cut paper. One garden fence and the ground under it are shown through the seasons, with photos, pressed leaves and captions."></canvas>
+<script src="brush.js"></script>
+<script src="case-5.js"></script>
+<script>show(5); let w; addEventListener('resize', () => { clearTimeout(w); w = setTimeout(() => show(5), 250); });</script>
+</body>
+</html>
