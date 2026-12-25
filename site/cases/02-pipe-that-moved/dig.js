@@ -6,7 +6,7 @@ import { play } from './noises.js';
 
 // The last action: fit the two street sheets, then set the square and dig.
 export function digTool({ onMatch, onDig }) {
-  const tall = innerWidth < 700, h = tall ? 860 : 520, t = tall ? 34 : 20; let m = 7.7, grip = null, tick = m;
+  const tall = innerWidth < 700, h = tall ? 860 : 520, t = tall ? 34 : 20; let m = 6.5, grip = null, tick = m;
   const s = sheets({ under: streetSheet(false, h, 1.5, t), film: streetSheet(true, h, 1.5, t), from: [0.16, -0.09], label: 'Move the 1998 drawing', onMatch: () => { s.node.append(jump); onMatch(); } });
   const jump = el('div', { class: 'jump', 'aria-hidden': 'true', style: `left:${across(PLACE.oldEdge) * 100}%;width:${(across(0) - across(PLACE.oldEdge)) * 100}%` }, el('i'), el('i'));
   const read = el('p', { class: 'reading', 'aria-live': 'polite' }), square = el('div', { class: 'square', role: 'slider', tabindex: 0, 'aria-label': 'Where to dig', 'aria-valuemin': -10, 'aria-valuemax': 8 }, squarePicture(2));
