@@ -8,7 +8,7 @@ const app = document.getElementById('app'), wanted = Number(new URLSearchParams(
 if (!entry) app.replaceChildren(el('div', { class: 'tools' }, el('h1', {}, 'That case is not on the shelf yet.'), el('a', { class: 'btn', href: 'index.html' }, 'Back to the office')));
 else {
   const [{ default: data }, art] = await Promise.all([import(`../cases/${entry.folder}/data.js`), import(`../cases/${entry.folder}/pictures.js`)]);
-  document.body.classList.add(`look-${art.fonts || 'typed'}`); document.body.style.setProperty('--bright', art.bright || 1.3); await document.fonts.load(art.fonts ? '20px Draft' : '20px Elite'); await document.fonts.ready;
+  document.body.classList.add(`look-${art.fonts || 'typed'}`); document.body.style.setProperty('--bright', art.bright || 1.3); await document.fonts.load(`20px ${art.face || 'Elite'}`); await document.fonts.ready;
   const foot = name => el('p', { class: 'foot' }, `{game.title}, case ${data.number}: ${data.title}. ${name}. Draft. The story is invented.`);
   const paper = (name, cls, ...parts) => el('section', { class: `paper ${cls}` }, parts, foot(name));
   const list = (items, tag = 'ul') => el(tag, {}, items.map(i => el('li', {}, i))), table = (cls, heads, rows) => el('table', { class: cls }, el('thead', {}, el('tr', {}, heads.map(h => el('th', {}, h)))), el('tbody', {}, rows.map(r => el('tr', {}, r.map(d => el('td', {}, d))))));

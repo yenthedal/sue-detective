@@ -54,6 +54,7 @@ export function createGame(data, play, make) {
     app.replaceChildren(...t.nodes); g.use(t); app.querySelector('h1').tabIndex = -1;
     clock = setInterval(() => { if (helpOpen() || g.state.left <= 0) return; g.state.left--; tick.textContent = g.time(); if (!g.state.left) say('Time is up. Finish your thought, then open the board.'); }, 1000);
   }
+  g.field = () => field();
   function early() { const n = left(); show('ask', sheet('Open the board now?', el('p', {}, `You still have ${n} ${n === 1 ? 'visit' : 'visits'}. Once the board is open, the visits are over.`), row(btn('Keep looking', field, true), btn('Open the board', accuse)))); }
   function visit(v) {
     play.pick();
@@ -72,16 +73,16 @@ export function createGame(data, play, make) {
       const reveal = () => { if (!paper.hidden) return; paper.hidden = false; hint.hidden = true; read.remove(); leave.hidden = false; play.turn(); say(v.clue); };
       const t = c.tools[v.id](reveal); show('visit', el('main', { class: 'page' }, el('section', { class: 'sheet wide' }, el('h1', {}, v.place), hint, t.node, paper, row(leave, read)))); return g.use(t);
     }
-    const open = btn(v.who ? 'Listen' : 'Unfold it', () => flip(), true), back = el('div', { class: 'back' }, el('h1', {}, v.who || v.place), text), card = el('div', { class: `card${v.who ? ' person' : ''}` }, el('div', { class: 'front' }, c.picture(v.id)), back);
+    const open = btn(v.open || (v.who ? 'Listen' : 'Unfold it'), () => flip(), true), back = el('div', { class: 'back' }, el('h1', {}, v.who || v.place), text), card = el('div', { class: `card${v.who ? ' person' : ''}` }, el('div', { class: 'front' }, c.picture(v.id)), back);
     const flip = quiet => { if (card.classList.contains('over')) return; card.classList.add('over'); if (quiet !== true) { v.who ? play.tap() : play.turn(); say(v.clue); } back.inert = false; open.replaceWith(leave); leave.focus({ preventScroll: true }); };
     back.inert = true; card.addEventListener('click', () => flip()); show('visit', el('main', { class: 'page' }, card, el('div', { class: 'row middle' }, open))); if (!isNew) flip(true);
   }
 
   /* ---------- board, ending, review ---------- */
-  function accuse() { show('boarding', el('main', { class: 'page' }, el('h1', {}, team() ? 'The evidence board, open for everybody' : 'The evidence board'), board({ data, state: g.state, say, onDone: judge, noise: play }))); }
+  function accuse() { show('boarding', el('main', { class: 'page' }, el('h1', {}, team() ? 'The evidence board, open for everybody' : 'The evidence board'), c.besideBoard?.(), board({ data, state: g.state, say, onDone: judge, noise: play }))); }
   g.verdict = () => verdict(scoreCase(g.state.picks, g.state.seen, data).score);
   // A cold trail goes straight to a second try. Otherwise the case may ask for one last action first.
-  function judge() { const v = g.verdict(); if (v === 'cold' || !c.last) return result(); c.last(() => c.closing(v, result)); }
+  function judge() { const v = g.verdict(); if (v === 'cold') return result(); const end = () => c.closing(v, result); c.last ? c.last(end) : end(); }
   function result() {
     const { score } = scoreCase(g.state.picks, g.state.seen, data), v = verdict(score), [title, line] = data.endings[v], cold = v === 'cold';
     const go = [btn('Hear what {detective.short} thinks', () => { play.turn(); cold && c.last && !g.state.solved ? c.last(() => c.closing(v, () => review(0))) : review(0); }, !cold), btn(v === 'closed' ? 'Play again' : 'Go round again', again, cold)];
