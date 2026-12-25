@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case files</title>
+<meta name="claude:search" content="A draft detective game about things that go wrong under the street. The first case, The Silent Scan, can be played alone, in a team on one device, or with a class.">
+<link rel="stylesheet" href="cases/01-silent-scan/style.css">
+</head>
+<body>
+<main class="page"><section class="sheet">
+<h1 id="title">Case files</h1>
+<p>The office is still being furnished. One file is on the desk.</p>
+<p><a class="btn" href="cases/01-silent-scan/index.html">Open Case 1: The Silent Scan</a></p>
+<p class="small">Draft. The story is invented and its technical content is not yet checked.</p>
+</section></main>
+<script type="module">
+import { GAME } from './shared/config.js';
+document.title = document.getElementById('title').textContent = GAME.title;
+</script>
+</body>
+</html>
