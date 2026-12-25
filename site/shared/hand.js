@@ -1,0 +1,1 @@
+export const HAND = '<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M13 27V6c0-5 7-5 7 0v14l13 3c4 1 5 4 4 8l-3 14H15L5 31c-2-4 3-7 8-4z" fill="#f3e6c2" stroke="#14201d" stroke-width="2.5" stroke-linejoin="round"/></svg>';

@@ -8,7 +8,7 @@ const app = document.getElementById('app'), wanted = Number(new URLSearchParams(
 if (!entry) app.replaceChildren(el('div', { class: 'tools' }, el('h1', {}, 'That case is not on the shelf yet.'), el('a', { class: 'btn', href: 'index.html' }, 'Back to the office')));
 else {
   const [{ default: data }, art] = await Promise.all([import(`../cases/${entry.folder}/data.js`), import(`../cases/${entry.folder}/pictures.js`)]);
-  await document.fonts.ready;
+  document.body.classList.add(`look-${art.fonts || 'typed'}`); document.body.style.setProperty('--bright', art.bright || 1.3); await document.fonts.load(art.fonts ? '20px Draft' : '20px Elite'); await document.fonts.ready;
   const foot = name => el('p', { class: 'foot' }, `{game.title}, case ${data.number}: ${data.title}. ${name}. Draft. The story is invented.`);
   const paper = (name, cls, ...parts) => el('section', { class: `paper ${cls}` }, parts, foot(name));
   const list = (items, tag = 'ul') => el(tag, {}, items.map(i => el('li', {}, i))), table = (cls, heads, rows) => el('table', { class: cls }, el('thead', {}, el('tr', {}, heads.map(h => el('th', {}, h)))), el('tbody', {}, rows.map(r => el('tr', {}, r.map(d => el('td', {}, d))))));
@@ -21,10 +21,11 @@ else {
       'Choose a place together. One player takes the card, reads the inside alone, and tells the others from memory. Take turns.',
       'After the last visit, open all the visited cards. Put each one under Solid (a thing or a document) or Shaky (a memory or an opinion).',
       `Choose up to ${MAX_LINKS} cause cards for your chain. Put a mark on each: Proven, Likely or Guess. Wrong links cost points, and cost more when you were sure.`,
-      'Write your chain on the score sheet. Then the leader reads what really happened.'], 'ol'));
+      `Write your chain on the score sheet. ${data.extra ? 'Do the last action on its own sheet. ' : ''}Then the leader reads what really happened.`], 'ol'));
   const clues = [];
   for (let i = 0; i < data.visits.length; i += 4) clues.push(paper(`Place cards ${i / 4 + 1}. Cut on the dashed lines, fold on the dotted line, words inside`, '', data.visits.slice(i, i + 4).map(v => el('div', { class: 'fold' }, el('div', {}, art.visitPicture(v.id), el('p', { class: 'name' }, v.place)), el('div', {}, el('h3', {}, v.who || v.place), el('p', { class: 'clue' }, v.clue), el('p', {}, v.found))))));
   const causes = paper('Cause cards and marks. Cut on the dashed lines', '', el('div', { class: 'causes' }, data.causes.map(c => el('div', {}, c.text))), el('h2', {}, 'Marks: how sure are you?'), el('div', { class: 'causes marks' }, Array(4).fill(['Proven', 'Likely', 'Guess']).flat().map(m => el('div', {}, m))), el('h2', {}, 'Headings for the table'), el('div', { class: 'causes sorts' }, ['Solid', 'Shaky', 'Our chain'].map(m => el('div', {}, m))));
+  const extra = data.extra && paper('Two sheets to cut out', '', el('h1', {}, data.extra.title), el('p', {}, data.extra.text), art.extraPictures().map((c, i) => el('div', { class: 'cut' }, c, el('p', {}, data.extra.labels[i]))));
   const score = paper('Score sheet', 'last', el('h1', {}, 'Score sheet'), el('p', {}, 'Team: ______________________   Date: ______________'),
     el('h2', {}, 'Our visits'), table('write places', ['', 'Place', 'Solid or Shaky?'], Array.from({ length: VISITS }, (_, i) => [i + 1, '', ''])),
     el('h2', {}, 'Our chain'), table('write chain', ['', 'Cause', 'Proven, Likely or Guess?', 'Points'], Array.from({ length: MAX_LINKS }, (_, i) => [i + 1, '', '', ''])),
@@ -36,8 +37,8 @@ else {
     el('h2', {}, 'The places'), table('tight', ['Place', 'Kind', 'Link', 'In the review'], data.visits.map(v => [v.place, v.type === 'solid' ? 'Solid' : 'Shaky', v.links.join(', '), data.review.visits[v.id]])),
     el('h2', {}, `The best walks (a Solid clue for every link)`), el('ul', { class: 'tight' }, bestPaths(data.visits).map(p => el('li', {}, p.map(v => name(v.id)).join(', ')))));
   const guide = paper('Leader sheet 2. Keep this away from the players', 'leader', el('h1', {}, 'For the leader: the session'), el('h2', {}, 'Time plan'), table('tight', ['Part', 'Minutes'], [...data.teach.plan, ['Together', data.teach.plan.reduce((a, p) => a + p[1], 0)]]),
-    el('p', {}, 'On paper there is no practice yard. Read the call aloud instead and show the scene sheet.'),
-    el('h2', {}, 'Rewind: change one decision'), el('p', {}, 'Ask the team to choose one of these, then read what happens. Any of them stops the flood.'), list(data.rewind.choices.map(c => `${c.title}. ${c.after}`)),
+    el('p', {}, data.teach.paper),
+    el('h2', {}, 'Rewind: change one decision'), el('p', {}, data.teach.rewind), list(data.rewind.choices.map(c => `${c.title}. ${c.after}`)),
     el('h2', {}, 'Three questions to talk about'), list(data.teach.questions, 'ol'), el('h2', {}, 'Common wrong ideas'), list(data.teach.ideas.map(i => i.join(' '))), el('h2', {}, 'A low score?'), el('p', {}, data.endings.cold[1]));
 
   // keep the labels on the picture apart
@@ -46,6 +47,6 @@ else {
   document.title = fill(`{game.title}: ${data.title}, printed`);
   const run = players => { document.body.classList.toggle('players', players); print(); };
   app.replaceChildren(el('div', { class: 'tools' }, el('h1', {}, `${data.title}, on paper`), el('button', { class: 'btn', onclick: () => run(true) }, 'Print the players\' sheets'), el('button', { class: 'btn', onclick: () => run(false) }, 'Print everything'), el('a', { class: 'btn', href: 'index.html' }, 'Back to the office'), el('p', {}, 'A4, one side. The last two sheets are for the leader and give the answer away.')),
-    el('div', { class: 'scroll' }, sheet, clues, causes, score, lead, guide));
+    el('div', { class: 'scroll' }, sheet, clues, causes, extra, score, lead, guide));
   apart(); document.body.dataset.ready = 'yes';
 }

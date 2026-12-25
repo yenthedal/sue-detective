@@ -71,6 +71,8 @@ export default {
   },
   // For the person who leads the session.
   teach: {
+    paper: 'On paper there is no practice yard. Read the call aloud instead and show the scene sheet.',
+    rewind: 'Ask the team to choose one of these, then read what happens. Any of them stops the flood.',
     plan: [['The call and the practice yard', 2], ['Five visits', 6], ['Evidence board', 3], ['Review', 2], ['Rewind: change one decision', 2]],
     questions: ['Who in this story told a lie? If nobody did, where did the mistake get in?', 'The report was one tidy page. What would you have added to it, in one line?', 'When did you last read "nothing found" as "nothing there"?'],
     ideas: [['The machine must have been broken.', 'It showed clear echoes near the top. It worked, and it had a limit.'], ['A signed report is a promise that the ground is empty.', 'It says what one method found on one day.'], ['More scanning would have fixed it.', 'The same machine in the same wet clay goes grey at the same place. A different kind of look was needed.']],

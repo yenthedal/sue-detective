@@ -5,8 +5,13 @@ Branch: `cases`. One step at a time. Stop after each step and wait for confirmat
 - [x] 1. Sample picture: `sample.html`, screenshots in `docs/screenshots/`. Look accepted ("its ok").
 - [x] 2. Playable Case 1 with simple graphics: `site/`.
 - [x] 3. Full art, animation, sound and help for Case 1.
-- [x] 4. Review, rewind, print version, office page and notes. Waiting for confirmation before Case 2.
+- [x] 4. Review, rewind, print version, office page and notes. Accepted.
 - [ ] 5. Cases 2 to 6, one at a time (sample pictures are already made, see below)
+  - [x] Case 2. Waiting for confirmation before Case 3.
+  - [ ] Case 3
+  - [ ] Case 4
+  - [ ] Case 5
+  - [ ] Case 6
 
 ## Look of each case
 See all six in `samples.html`. Each picture is `samples/case-N.html`. Screenshots in `docs/screenshots/`.
@@ -42,3 +47,12 @@ Case 6 has a second look for its part 2: `samples/case-6.html?later`. Never show
 - A low score offers a second try first. The review is one tap further, because it gives the answer away.
 - Case 1 notes are in `docs/NOTES-01.md`, with the list for Vignesh.
 - Printed pages were checked as PDF only, not on a real printer.
+
+## Notes from Case 2
+- Shared for Cases 2 and later: `game.js` (the whole flow: start, visits, board, result, review, rewind; each case hands in its own pictures and tools), `brush.js` (painting kit), `hand.js`. Case 1 keeps its own `main.js`.
+- Fitting one sheet over another (`sheets.js`) is used three times: practice, wedding photo, last hole.
+- The last hole comes after the board and does not change the score. After a cold trail it waits until the player asks for the review, because it gives the answer away.
+- The paper version has one extra page: two street sheets to cut out and hold against a window.
+- `print.js` now takes its case-specific lines from `teach.paper` and `teach.rewind`.
+- Case 2 notes are in `docs/NOTES-02.md`, with the list for Vignesh.
+- Not tried on a real phone or printer, and nobody has listened to the sounds.
