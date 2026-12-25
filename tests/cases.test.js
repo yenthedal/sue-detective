@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { scoreCase, honestMark, countPaths, choose, BEST } from '../site/shared/score.js';
 import { bestPaths, review } from '../site/shared/path.js';
-const COUNTS = { 3: { total: 56, touch: 37, solid: 4 }, 4: null, 5: null };
+const COUNTS = { 3: { total: 56, touch: 37, solid: 4 }, 4: { total: 56, touch: 32, solid: 4 }, 5: null };
 const dir = new URL('../site/cases/', import.meta.url);
 for (const folder of readdirSync(dir).filter(f => /^0[345]/.test(f))) {
   const { default: data } = await import(new URL(`${folder}/data.js`, dir)), n = data.number, all = data.visits.map(v => v.id), right = data.causes.filter(c => c.link), wrong = data.causes.filter(c => !c.link);

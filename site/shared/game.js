@@ -31,6 +31,8 @@ export function createGame(data, play, make) {
     app.className = name; app.replaceChildren(...parts, name === 'field' || name === 'closing' ? '' : g.helpButton('corner')); scrollTo(0, 0); c.mood?.(name);
     const head = app.querySelector('h1'); if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
   };
+  // Who looks at a clue in a team: the next player, unless the case gives each player their own seat.
+  const reader = v => c.reader?.(v) ?? turn(), words = (key, ...a) => c.words?.[key]?.(...a);
   const row = (...b) => el('div', { class: 'row' }, b), office = g.office = () => el('a', { class: 'btn', href: '../../index.html' }, 'Back to the office');
 
   function start() {
@@ -50,7 +52,7 @@ export function createGame(data, play, make) {
   g.time = () => { const s = g.state.left; return s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Time is up'; };
   function field() {
     show('field'); const n = left(), tick = el('span', { class: 'clock' }, g.time());
-    const t = c.field({ tick, status: n ? `${n} of ${VISITS} visits left` : 'No visits left', hint: !n ? 'Time to put it all together.' : team() ? `Choose together. Player ${turn()} goes to look.` : g.state.group ? 'Let the class choose the next place.' : 'Tap a place to visit it.', open: btn('Open the evidence board', n ? early : accuse, !n), visit });
+    const t = c.field({ tick, status: n ? `${n} of ${VISITS} visits left` : 'No visits left', hint: !n ? 'Time to put it all together.' : team() ? words('hint') ?? `Choose together. Player ${turn()} goes to look.` : g.state.group ? 'Let the class choose the next place.' : 'Tap a place to visit it.', open: btn('Open the evidence board', n ? early : accuse, !n), visit });
     app.replaceChildren(...t.nodes); g.use(t); app.querySelector('h1').tabIndex = -1;
     clock = setInterval(() => { if (helpOpen() || g.state.left <= 0) return; g.state.left--; tick.textContent = g.time(); if (!g.state.left) say('Time is up. Finish your thought, then open the board.'); }, 1000);
   }
@@ -61,12 +63,12 @@ export function createGame(data, play, make) {
     if (g.state.seen.includes(v.id)) return team() ? show('ask', sheet(v.place, el('p', {}, `Player ${g.state.who[v.id]} was there. Ask them what they saw.`), row(btn('Go back', field, true)))) : clue(v);
     if (!left()) return show('ask', sheet(v.place, el('p', {}, 'Five visits, and they are all used. The board is waiting.'), row(btn('Open the evidence board', accuse, true), btn('Go back', field))));
     if (!team()) return clue(v);
-    show('ask', sheet(`Give this to player ${turn()}`, el('p', {}, 'Everybody else looks away. Remember what you see: you will tell it, not show it.'), row(btn(`I am player ${turn()}`, () => clue(v), true), btn('Choose another place', field))));
+    show('ask', sheet(`Give this to player ${reader(v)}`, el('p', {}, words('give', v) ?? 'Everybody else looks away. Remember what you see: you will tell it, not show it.'), row(btn(`I am player ${reader(v)}`, () => clue(v), true), btn('Choose another place', field))));
   }
   function clue(v) {
-    const isNew = !g.state.seen.includes(v.id), who = turn();
+    const isNew = !g.state.seen.includes(v.id), who = reader(v);
     if (isNew) { g.state.who[v.id] = who; g.state.seen.push(v.id); }
-    const next = isNew && team() ? () => show('ask', sheet(`Player ${who}, tell the others`, el('p', {}, `What did you find at: ${v.place}? From memory, no peeking.`), row(btn('I have told them', field, true)))) : field;
+    const next = isNew && team() ? () => show('ask', sheet(`Player ${who}, tell the others`, el('p', {}, words('tell', v) ?? `What did you find at: ${v.place}? From memory, no peeking.`), row(btn('I have told them', field, true)))) : field;
     const leave = btn(!isNew ? 'Go back' : team() ? 'Put it away' : 'Pin it and go on', () => { if (isNew) play.pin(); next(); }, true), text = [el('p', { class: 'finding' }, v.clue), el('p', {}, v.found)];
     if (v.tool && isNew) {
       const paper = el('div', { class: 'print', hidden: true }, text), hint = el('p', { class: 'note' }, v.tool.hint), read = btn(v.tool.skip, () => reveal()); leave.hidden = true;

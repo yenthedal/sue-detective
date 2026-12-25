@@ -1,0 +1,30 @@
+import { el } from '../../shared/text.js';
+import { settings } from '../../shared/settings.js';
+import { HAND } from '../../shared/hand.js';
+import { START, MAT, RAIL, glide, arrived } from './logic.js';
+import { runway, filePicture, tailPicture } from './art.js';
+import { play } from './noises.js';
+
+// Push a file across the table, then pull the ribbon. onLand: it lies on your side. onOpen: the ribbon is off.
+export function pushFile({ seat, number, demo = false, onDemoEnd = () => {}, onLand = () => {}, onOpen = () => {} }) {
+  const tied = el('div', { class: 'tied' }, filePicture(seat, number, 1, 2)), loose = el('div', { class: 'loose' }, filePicture(seat, number, 0, 2)), tail = el('div', { class: 'tail', role: 'slider', tabindex: 0, 'aria-label': 'Ribbon. Press the down arrow to pull it', 'aria-valuenow': 0, 'aria-valuemin': 0, 'aria-valuemax': 100 }, tailPicture(2));
+  const file = el('div', { class: 'file', role: 'slider', tabindex: 0, 'aria-label': 'File. Press the down arrow to push it', 'aria-valuemin': 0, 'aria-valuemax': 100 }, loose, tied, tail), hand = el('div', { class: 'hand', 'aria-hidden': 'true', svg: HAND }), box = el('div', { class: 'runway' }, runway(seat, 1.5), file, hand);
+  let y = START, x = 0.5, v = 0, grip = null, landed = false, open = false, frame = 0, timer, showing = false, last = [], pull = null, scrape = 0;
+  const draw = () => { file.style.top = y * 100 + '%'; file.style.left = x * 100 + '%'; file.style.rotate = `${(x - 0.5) * 30 + (1 - y) * 5}deg`; file.setAttribute('aria-valuenow', Math.round(Math.min(1, (y - START) / (MAT - START)) * 100)); };
+  const land = () => { landed = true; box.classList.add('landed'); x = 0.5; y = Math.max(MAT + 0.06, Math.min(y, RAIL - 0.04)); draw(); play.bump(); if (!showing) { onLand(); rest(1200); } };
+  const moved = d => { scrape += Math.abs(d); if (scrape > 0.05) { scrape = 0; play.scrape(); } };
+  function run(t0) { let t = t0; cancelAnimationFrame(frame); const step = now => { const dt = Math.min(0.04, (now - t) / 1000); t = now; const s = glide({ y, v }, dt); moved(s.y - y); y = s.y; v = s.v; x += (0.5 - x) * 0.06; draw(); if (v) frame = requestAnimationFrame(step); else if (arrived(y)) land(); else rest(2500); }; frame = requestAnimationFrame(step); }
+  function untie() { if (open) return; open = true; box.classList.add('open'); play.ribbon(); hand.classList.remove('show', 'push', 'tug'); clearTimeout(timer); tail.setAttribute('aria-valuenow', 100); if (!showing) onOpen(); }
+  const at = e => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  file.addEventListener('pointerdown', e => { if (landed || showing) return; cancelAnimationFrame(frame); v = 0; file.setPointerCapture(e.pointerId); const p = at(e); grip = [p[0] - x, p[1] - y]; last = [[performance.now(), y]]; });
+  file.addEventListener('pointermove', e => { if (!grip || landed) return; const p = at(e), b = Math.max(START - 0.06, Math.min(RAIL, p[1] - grip[1])); moved(b - y); y = b; x = Math.min(0.75, Math.max(0.25, p[0] - grip[0])); last.push([performance.now(), y]); last = last.slice(-5); draw(); });
+  const release = () => { if (!grip) return; grip = null; const [a, b] = [last[0], last[last.length - 1]], dt = (b[0] - a[0]) / 1000; v = dt > 0.004 ? Math.max(-1.5, Math.min(3, (b[1] - a[1]) / dt)) : 0; if (v > 0) v += 0.15; run(performance.now()); }; file.addEventListener('pointerup', release); file.addEventListener('pointercancel', release);
+  file.addEventListener('keydown', e => { if (e.target !== file || !['ArrowDown', 'Enter', ' '].includes(e.key)) return; e.preventDefault(); if (landed) return untie(); v = 1.25; run(performance.now()); });
+  tail.addEventListener('pointerdown', e => { e.stopPropagation(); if (!landed || showing) return; tail.setPointerCapture(e.pointerId); pull = [e.clientX, e.clientY]; }); tail.addEventListener('pointermove', e => { if (!pull || open) return; const d = Math.hypot(e.clientX - pull[0], e.clientY - pull[1]), n = box.clientWidth * 0.1; tail.style.transform = `translate(${e.clientX - pull[0]}px, ${e.clientY - pull[1]}px)`; if (d > n) untie(); }); tail.addEventListener('pointerup', () => { pull = null; if (!open) tail.style.transform = ''; }); tail.addEventListener('keydown', e => { if (landed && ['ArrowDown', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); untie(); } });
+  function point() { if (open) return; hand.classList.remove('push', 'tug'); hand.style.left = `${landed ? 53 : 50}%`; hand.style.top = `${(landed ? y + 0.12 : y) * 100}%`; hand.classList.add('show', ...(settings.calm ? [] : [landed ? 'tug' : 'push'])); }
+  const rest = (ms = 5000) => { hand.classList.remove('show', 'push', 'tug'); clearTimeout(timer); timer = setTimeout(point, ms); }; box.addEventListener('pointerdown', () => { if (showing) endDemo(); else rest(); });
+  const back = () => { cancelAnimationFrame(frame); y = START; x = 0.5; v = 0; landed = open = false; box.classList.remove('landed', 'open'); tail.style.transform = ''; draw(); };
+  function startDemo() { showing = true; hand.style.left = '50%'; const t0 = performance.now(); hand.classList.add('show'); const step = now => { const t = (now - t0) / 1000; if (t < 2.4) { const k = Math.min(1, Math.max(0, (t - 0.7) / 1.5)); y = START + (MAT + 0.06 - START) * k * k * (3 - 2 * k); draw(); hand.style.top = (y + 0.02) * 100 + '%'; } else if (!landed) { land(); hand.style.left = '53%'; hand.style.top = (y + 0.12) * 100 + '%'; } else if (t > 3.6 && !open) untie(); if (t > 5) return endDemo(); frame = requestAnimationFrame(step); }; frame = requestAnimationFrame(step); }
+  function endDemo() { showing = false; back(); hand.classList.remove('show'); onDemoEnd(); rest(900); }
+  draw(); return { node: box, start() { if (demo && !settings.calm) startDemo(); else { if (demo) onDemoEnd(); rest(1200); } }, skip() { if (showing) endDemo(); }, stop() { cancelAnimationFrame(frame); clearTimeout(timer); showing = false; } };
+}
