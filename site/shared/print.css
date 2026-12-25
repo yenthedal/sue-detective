@@ -27,7 +27,8 @@ table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; } th, td { bo
 .look-draft { --head: Draft, cursive; font: 12pt/1.32 Tech, sans-serif; } .cut { border: .3mm dashed #555; margin: 0 0 4mm; } .cut canvas { width: 100%; height: auto; } .cut p { margin: 1mm 2mm; }
 .look-charcoal { --head: Brush, cursive; font: 12.5pt/1.3 Hand, sans-serif; }
 .look-engraved { --head: FellCaps, serif; font: 13pt/1.3 Fell, serif; } .look-engraved .clue { font-weight: 400; font-size: 14pt; }
-.look-paper { --head: Cut, sans-serif; font: 12.5pt/1.3 Itim, sans-serif; }
+.look-paper { --head: Cut, sans-serif; font: 12.5pt/1.3 Itim, sans-serif; } .look-paper .clue { font-weight: 400; font-size: 13.5pt; }
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; } .pairs .cut { margin: 0; }
 .look-street { --head: Lilita, sans-serif; font: 11pt/1.35 B612, sans-serif; }
 @media screen { .players .leader { display: none; } }
 @media print { body { background: none; } .tools { display: none; } .paper { margin: 0; } .players .leader { display: none; } .players .paper.last { break-after: auto; } }
