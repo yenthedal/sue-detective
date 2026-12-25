@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../site/cases/01-silent-scan/data.js';
 import { scoreCase, honestMark, verdict, countPaths, choose, BEST } from '../site/shared/score.js';
+import { review, bestPaths, nearestBest } from '../site/shared/path.js';
 import { clarity, signal, push, found, covered } from '../site/cases/01-silent-scan/logic.js';
 
 const all = data.visits.map(v => v.id), solid = data.visits.filter(v => v.type === 'solid').map(v => v.id);
@@ -26,3 +27,19 @@ test('scanner: things are found only where it was pushed with the dial deep enou
   assert.equal(found(y, none).length, 0); assert.equal(found(y, push(none, 0, 1, 0.3)).length, 1); assert.equal(found(y, push(none, 0.6, 1, 1)).length, 1); assert.equal(found(y, push(none, 0, 1, 1)).length, 3);
   assert.equal(covered(push(none, 1, 0, 1)), 1);
 });
+
+const at = (seen, picks = [], sorts = {}) => review({ seen, picks, sorts }, data);
+test('review: 7 best paths, and the nearest one is set beside every possible walk', () => {
+  assert.equal(bestPaths(data.visits).length, 7);
+  for (const seen of choose(all, 5)) { const best = nearestBest(seen, data.visits), r = at(seen); assert.equal(best.length, 5); assert.ok(best.filter(id => seen.includes(id)).length >= 2); assert.equal(r.rows.length, 5); assert.deepEqual(new Set(r.rows.map(x => x.yours?.id)), new Set(seen)); }
+  assert.equal(at([]).rows.filter(x => x.yours).length, 0);
+});
+test('review: a path that is already best shows no difference', () => assert.ok(at(['scan', 'report', 'lid', 'diary', 'tea']).rows.every(x => x.yours === x.best)));
+test('review: found, missed and wrong links', () => { const r = at(all, [{ id: 'depth', mark: 'proven' }, { id: 'broken', mark: 'guess' }]); assert.equal(r.found, 1); assert.deepEqual(r.chain.map(x => x.cause.link), [1, 2, 3, 4]); assert.deepEqual(r.wrong.map(x => x.cause.id), ['broken']); });
+test('review: clues trusted too much or too little are named', () => {
+  const kinds = (...a) => at(...a).trust.map(t => t.kind);
+  assert.deepEqual(kinds(['tea'], [{ id: 'surface', mark: 'proven' }]), ['word']); assert.deepEqual(kinds([], [{ id: 'surface', mark: 'likely' }]), ['blind']); assert.deepEqual(kinds(['lid'], [{ id: 'surface', mark: 'guess' }]), ['shy']);
+  assert.deepEqual(kinds(['tea', 'lid'], [], { tea: 'solid', lid: 'shaky' }), ['memory', 'thing']); assert.deepEqual(kinds(['tea', 'lid'], [{ id: 'surface', mark: 'proven' }], { tea: 'shaky', lid: 'solid' }), []);
+});
+test('review and rewind have a text for every visit and three changes', () => { for (const id of all) assert.ok(data.review.visits[id]); assert.equal(data.rewind.choices.length, 3); assert.equal(data.teach.questions.length, 3); });
+test('review: a memory is set beside the thing it was about', () => { const r = at(['operator', 'surveyor', 'lid', 'boots', 'tea']).rows.filter(x => x.yours !== x.best).map(x => [x.yours.id, x.best.id]).sort(); assert.deepEqual(r, [['operator', 'diary'], ['surveyor', 'report']]); });

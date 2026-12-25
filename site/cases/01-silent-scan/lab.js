@@ -5,10 +5,22 @@ import { cartPicture } from './art.js';
 import { play } from './noises.js';
 import { HAND } from './hand.js';
 
+const W = 240, H = 120;
+// The grey picture on the scanner's screen, as far down as each column was pushed.
+function trace(ctx, pic, site, columns, noise) {
+  for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) {
+    const k = j * W + i, d = j / H, on = d <= columns[i], c = clarity(site.ground, d), blur = (noise[k] + noise[(k + 1) % noise.length] + noise[(k + W) % noise.length]) / 3;
+    const v = on ? 0.5 + signal(site, i / W, d) * 0.6 + Math.sin(d * 90 + Math.sin(i / 23) * 1.2) * 0.07 * c + (blur - 0.5) * (0.14 + 0.5 * (1 - c)) : 0.09 + noise[k] * 0.03;
+    pic.data.set([225 * v, 232 * v, 186 * v, 255], k * 4);
+  }
+  ctx.putImageData(pic, 0, 0);
+}
+const grains = () => Array.from({ length: W * H }, () => Math.random());
+export function printout(site) { const c = el('canvas', { width: W, height: H }), x = c.getContext('2d'); trace(x, x.createImageData(W, H), site, Array(W).fill(1), grains()); return c; }
+
 // The scanner: push it along the ground, turn the dial to look lower.
 // With demo on, it first shows itself for 5 seconds. Any tap ends the demo.
 export function lab({ site, onChange = () => {}, demo = false, onDemoEnd = () => {} }) {
-  const W = 240, H = 120;
   let columns, x, dial, grip = 0, timer, frame = 0, show = 0, heard, rolled = 0;
   const reset = () => { columns = Array(W).fill(0); x = 0.06; dial = 0.3; heard = 0; }; reset();
   const screen = el('canvas', { width: W, height: H, class: 'screen', role: 'img', 'aria-label': 'Scanner screen' });
@@ -16,14 +28,9 @@ export function lab({ site, onChange = () => {}, demo = false, onDemoEnd = () =>
   const track = el('div', { class: 'track', role: 'slider', tabindex: 0, 'aria-label': 'Push the scanner along the ground', 'aria-valuemin': 0, 'aria-valuemax': 100 }, el('div', { class: 'soil' }), cart);
   const mark = el('div', { class: 'needle' }), knob = el('div', { class: 'knob', role: 'slider', tabindex: 0, 'aria-label': 'Depth dial', 'aria-valuemin': 0, 'aria-valuemax': 100 }, el('i'));
 
-  const ctx = screen.getContext('2d'), pic = ctx.createImageData(W, H), noise = Array.from({ length: W * H }, () => Math.random());
+  const ctx = screen.getContext('2d'), pic = ctx.createImageData(W, H), noise = grains();
   function draw() {
-    for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) {
-      const k = j * W + i, d = j / H, on = d <= columns[i], c = clarity(site.ground, d), blur = (noise[k] + noise[(k + 1) % noise.length] + noise[(k + W) % noise.length]) / 3;
-      const v = on ? 0.5 + signal(site, i / W, d) * 0.6 + Math.sin(d * 90 + Math.sin(i / 23) * 1.2) * 0.07 * c + (blur - 0.5) * (0.14 + 0.5 * (1 - c)) : 0.09 + noise[k] * 0.03;
-      pic.data.set([225 * v, 232 * v, 186 * v, 255], k * 4);
-    }
-    ctx.putImageData(pic, 0, 0); cart.style.left = x * 100 + '%'; cart.style.rotate = `${Math.sin(x * 60) * 0.9}deg`; mark.style.top = dial * 100 + '%'; knob.style.setProperty('--turn', `${-135 + dial * 270}deg`);
+    trace(ctx, pic, site, columns, noise); cart.style.left = x * 100 + '%'; cart.style.rotate = `${Math.sin(x * 60) * 0.9}deg`; mark.style.top = dial * 100 + '%'; knob.style.setProperty('--turn', `${-135 + dial * 270}deg`);
     track.setAttribute('aria-valuenow', Math.round(x * 100)); knob.setAttribute('aria-valuenow', Math.round(dial * 100));
   }
   const later = () => { frame ||= requestAnimationFrame(() => { frame = 0; draw(); }); };

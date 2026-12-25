@@ -5,9 +5,11 @@ import data from './data.js';
 import { settings, onSettings } from '../../shared/settings.js';
 import { guide, openHelp, helpOpen } from '../../shared/help.js';
 import { HAND } from './hand.js';
-import { lab } from './lab.js';
+import { lab, printout } from './lab.js';
 import { makeStage } from './stage.js';
 import { closeUp, figure, teaGlass } from './art.js';
+import { reviewPages } from '../../shared/review.js';
+import { ACTS } from './rewind.js';
 import { begin, play, weather } from './noises.js';
 
 const app = document.getElementById('app'), live = document.getElementById('say');
@@ -15,9 +17,9 @@ const say = text => { live.textContent = ''; requestAnimationFrame(() => { live.
 document.title = fill(`Case ${data.number}: ${data.title} | {game.title}`);
 
 const MINUTES = 6;
-let state, tool = null, clock = null, hand = null, redo = null, jobs = [];
+let state, now = '', tool = null, clock = null, hand = null, redo = null, jobs = [];
 const dpr = Math.min(2, devicePixelRatio || 1);
-const fresh = players => ({ players, seen: [], who: {}, sorts: {}, picks: [], left: MINUTES * 60 });
+const fresh = (players, group) => ({ players, group, seen: [], who: {}, sorts: {}, picks: [], left: MINUTES * 60 });
 const team = () => state.players > 1, turn = () => state.seen.length % state.players + 1, visitsLeft = () => VISITS - state.seen.length;
 
 const stage = makeStage(() => redo?.());
@@ -28,9 +30,13 @@ const after = (ms, fn) => jobs.push(setTimeout(fn, settings.calm ? 0 : ms));
 addEventListener('pointerdown', e => { begin(); app.style.setProperty('--x', `${e.clientX}px`); app.style.setProperty('--y', `${e.clientY}px`); for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().iterations !== Infinity) try { a.finish(); } catch { /* endless */ } }, true);
 addEventListener('keydown', begin, true);
 
+// After the board the weather belongs to the ending. Everywhere else it rains.
+const LATE = ['closing', 'result', 'review', 'rewind'];
 function show(name, ...parts) {
+  now = name;
   tool?.stop(); tool = null; hand?.stop(); hand = null; redo = null; clearInterval(clock); jobs.forEach(clearTimeout); jobs = [];
   document.body.classList.toggle('out', name === 'street' || name === 'closing');
+  if (!LATE.includes(name)) dusk();
   app.className = name; app.replaceChildren(...parts, name !== 'street' && name !== 'closing' ? el('button', { class: 'btn round corner', 'aria-label': 'Help', onclick: () => help() }, '?') : ''); scrollTo(0, 0);
   const head = app.querySelector('h1'); if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
 }
@@ -40,17 +46,16 @@ const btn = (text, onclick, main) => el('button', { class: main ? 'btn main' : '
 
 /* ---------- start, call, practice ---------- */
 function start() {
-  const begin = n => { state = fresh(n); call(); };
+  const begin = (n, group) => { state = fresh(n, group); call(); };
   show('start', sheet(data.title, el('p', {}, 'Who is on the case tonight?'),
-    el('div', { class: 'row' }, btn('On my own', () => begin(1), true), btn('With a class, on one screen', () => begin(1))),
+    el('div', { class: 'row' }, btn('On my own', () => begin(1), true), btn('With a class, on one screen', () => begin(1, true))),
     el('p', {}, 'Or a team that passes one device around:'),
     el('div', { class: 'row' }, [2, 3, 4, 5].map(n => btn(`${n} players`, () => begin(n)))),
     el('p', { class: 'small' }, 'Case 1. About 12 minutes. Draft: the story is invented and its technical content is not yet checked.')));
 }
 function call() {
-  const guest = figure(dpr * 1.4); guest.classList.add('visitor');
   show('call', sheet('The call', data.call.map(p => el('p', {}, p)), el('div', { class: 'row' }, btn('Take the case', () => { play.pick(); yard(); }, true))));
-  app.querySelector('.page').prepend(guest);
+  guest();
 }
 
 function yard() {
@@ -71,7 +76,7 @@ function street() {
   const left = visitsLeft(), tick = el('span', { class: 'clock' }, time(state.left)), scene = el('main', { class: 'scene' });
   const status = left ? `${left} of ${VISITS} visits left` : 'No visits left';
   show('street', el('header', { class: 'bar' }, el('h1', { class: 'goal' }, data.goal), el('span', { class: 'left' }, status), tick, el('button', { class: 'btn round', 'aria-label': 'Help', onclick: () => help(true) }, '?')), scene,
-    el('footer', { class: 'bar' }, el('p', {}, left ? (team() ? `Choose together. Player ${turn()} goes to look.` : 'Tap a place to visit it.') : 'Time to put it all together.'), btn('Open the evidence board', left ? early : boardScreen, !left)));
+    el('footer', { class: 'bar' }, el('p', {}, left ? (team() ? `Choose together. Player ${turn()} goes to look.` : state.group ? 'Let the class choose the next place.' : 'Tap a place to visit it.') : 'Time to put it all together.'), btn('Open the evidence board', left ? early : boardScreen, !left)));
   const lay = () => {
     const k = stage.unit(), { spots } = stage.scene;
     scene.style.height = stage.height() + 'px';
@@ -100,7 +105,7 @@ function help(outside) {
   openHelp({
     demo: () => lab({ site: data.sites.yard, demo: true }),
     steps: [`Visit ${VISITS} of the 8 places on the street. The clock is stopped while you read this.`, ...(state && team() ? ['Only one player sees each clue, then tells the others from memory.'] : []), 'The scanner: push it along, turn the dial to look lower.', 'On the board, choose up to four links in the chain of causes.', 'For each link say how sure you are: Proven, Likely or Guess. Honest marks score best.'],
-    actions: outside ? [['Practise in the yard', yard], ['Facilitator: go to the board', boardScreen]] : [],
+    actions: [...(outside ? [['Practise in the yard', yard], ['Facilitator: go to the board', boardScreen]] : []), ...(state && !LATE.includes(now) ? [['Facilitator: go to the review', () => reviewScreen(0)]] : [])],
   });
 }
 
@@ -152,19 +157,42 @@ function judge() {
   after(4500, () => { words.textContent = 'The tea stall owner pours a cup.'; cup.classList.add('pour'); play.pour(); });
   after(6600, () => { app.firstChild.append(el('div', { class: 'stamp big' }, 'Case closed')); play.stamp(); });
 }
-function dusk() { stage.rain(1); stage.light(0); weather(1); }
+function dusk() { stage.dry(false); stage.back(false); stage.rain(1); stage.light(0); weather(1); }
+const guest = () => { const g = figure(dpr * 1.4); g.classList.add('visitor'); app.querySelector('.page').prepend(g); };
+const again = () => { state = fresh(state.players, state.group); street(); };
+const office = () => el('a', { class: 'btn', href: '../../index.html' }, 'Back to the office');
 function result() {
-  const { score, rows } = scoreCase(state.picks, state.seen, data), v = verdict(score), [title, line] = data.endings[v];
-  const again = () => { dusk(); state = fresh(state.players); street(); };
-  const why = r => { const c = data.causes.find(c => c.id === r.id); return el('li', { class: r.holds ? 'holds' : 'falls' }, el('h3', {}, c.text), el('p', {}, r.holds ? (r.mark === r.honest ? `Holds, and ${label(r.mark)} was honest. +3` : `Holds, but from what you saw the honest mark was ${label(r.honest)}, not ${label(r.mark)}. +2`) : `Does not hold. ${c.why} ${r.points}`)); };
-  const details = el('div', { hidden: v === 'cold' }, el('h2', {}, 'Your chain'), el('ul', { class: 'causes' }, rows.map(why)), rows.filter(r => r.holds).length < 4 && el('p', {}, `${4 - rows.filter(r => r.holds).length} of the four links ${rows.filter(r => r.holds).length === 3 ? 'is' : 'are'} still missing.`));
-  const row = el('div', { class: 'row' }, btn(v === 'closed' ? 'Play again' : 'Go round again', again, true), btn('New players', () => { dusk(); start(); }));
-  if (v === 'cold') row.append(btn('See my chain first', e => { details.hidden = false; e.currentTarget.remove(); }));
-  const guest = figure(dpr * 1.4); guest.classList.add('visitor');
-  const mark = v === 'cold' ? el('div', { class: 'coldcup' }, teaGlass(true, true, dpr)) : el('div', { class: 'stamp' }, title);
-  show('result', sheet(title, mark, el('p', { class: 'score' }, `${score} of ${BEST}`), el('p', {}, line), details, row)); app.querySelector('.page').prepend(guest);
+  const { score } = scoreCase(state.picks, state.seen, data), v = verdict(score), [title, line] = data.endings[v], cold = v === 'cold';
+  const go = [btn('Hear what {detective.short} thinks', () => { play.turn(); reviewScreen(0); }, !cold), btn(v === 'closed' ? 'Play again' : 'Go round again', again, cold)];
+  show('result', sheet(title, cold ? el('div', { class: 'coldcup' }, teaGlass(true, true, dpr)) : el('div', { class: 'stamp' }, title), el('p', { class: 'score' }, `${score} of ${BEST}`), el('p', {}, line), el('div', { class: 'row' }, cold ? go.reverse() : go))); guest();
   if (v === 'closed') { stage.rain(0); stage.light(stage.lampCount()); } else if (v === 'nearly') after(450, play.stamp); else after(300, play.cold);
 }
-const label = m => ({ proven: 'Proven', likely: 'Likely', guess: 'Guess' })[m];
+
+/* ---------- review and rewind ---------- */
+const thumb = id => id === 'scan' ? printout(data.sites.street) : closeUp(id, 0.5);
+function reviewScreen(n) {
+  const pages = reviewPages({ data, state, picture: thumb }), page = pages[n], turn = to => { play.turn(); reviewScreen(to); };
+  show('review', el('main', { class: 'page' }, el('section', { class: 'sheet' }, el('p', { class: 'small count' }, `{detective.name}, ${n + 1} of ${pages.length}`), el('h1', {}, page.title), page.parts,
+    el('div', { class: 'row' }, n < pages.length - 1 ? btn('Next page', () => turn(n + 1), true) : btn('Turn the evening back', rewind, true), n > 0 && btn('Page before', () => turn(n - 1)))))); guest();
+}
+function rewind() {
+  stage.back(true); stage.light(0); stage.rain(1); weather(0.5); play.back();
+  const tried = state.tried ||= [], pictures = { word: () => closeUp('report', 0.7), cover: () => closeUp('lid', 0.7), hole: () => ACTS.hole({}, () => {}).node.querySelector('canvas') };
+  show('rewind', el('main', { class: 'page' }, el('section', { class: 'sheet wide' }, el('h1', {}, 'The evening before'), el('p', {}, data.rewind.intro),
+    el('div', { class: 'choices' }, data.rewind.choices.map(c => el('button', { class: 'choice', onclick: () => { play.pick(); act(c); } }, pictures[c.id](), el('span', {}, c.title), tried.includes(c.id) && el('small', {}, 'tried')))),
+    el('div', { class: 'row' }, btn('Back to the review', () => reviewScreen(2)), office()))));
+  after(1800, () => { stage.back(false); stage.rain(0.35); stage.dry(true); });
+}
+function act(c) {
+  stage.back(false); stage.rain(0.35); const on = btn('See what happens', () => morning(c), true); on.disabled = true;
+  const t = ACTS[c.act](c, () => { on.disabled = false; });
+  show('rewind', el('main', { class: 'page' }, el('section', { class: 'sheet wide' }, el('h1', {}, c.title), t.node, el('div', { class: 'row' }, on, btn('Choose another', rewind))))); stage.dry(true); useTool(t);
+}
+function morning(c) {
+  if (!state.tried.includes(c.id)) state.tried.push(c.id);
+  show('closing', el('main', {}, el('h1', { class: 'hidden-text' }, 'What happens now'), el('div', { class: 'slip' }, el('p', {}, c.after), el('p', { class: 'finding' }, data.rewind.dry)), el('div', { class: 'low' }, el('p', { class: 'words' }, data.rewind.end),
+    el('div', { class: 'row' }, state.tried.length < 3 && btn('Change something else', rewind), btn('Play again', again), office()))));
+  stage.dry(true); stage.rain(0); weather(0.04); stage.light(stage.lampCount()); [0, 2, 4, 5].forEach((k, i) => after(200 + i * 160, () => play.lamp(k)));
+}
 
 start();

@@ -4,8 +4,8 @@ Branch: `cases`. One step at a time. Stop after each step and wait for confirmat
 
 - [x] 1. Sample picture: `sample.html`, screenshots in `docs/screenshots/`. Look accepted ("its ok").
 - [x] 2. Playable Case 1 with simple graphics: `site/`.
-- [x] 3. Full art, animation, sound and help for Case 1. Waiting for confirmation before step 4.
-- [ ] 4. Review, rewind, print version, office page and notes
+- [x] 3. Full art, animation, sound and help for Case 1.
+- [x] 4. Review, rewind, print version, office page and notes. Waiting for confirmation before Case 2.
 - [ ] 5. Cases 2 to 6, one at a time (sample pictures are already made, see below)
 
 ## Look of each case
@@ -34,3 +34,11 @@ Case 6 has a second look for its part 2: `samples/case-6.html?later`. Never show
 - The moving hand visits all the places in turn, so it never hints at one.
 - On a phone held sideways the street is taller than the screen, so the player scrolls.
 - Not tried on a real phone yet, and nobody has listened to the sounds. Checked in a browser only.
+
+## Notes from step 4
+- Shared for all cases: `path.js` (review rules, tested), `review.js` (three review pages), `cases.js` (the six files; set `open: true` when a case is ready), `print.js` (paper version), `office.js` and `credits.html`.
+- Each case adds `review`, `rewind` and `teach` to its `data.js`, and a `pictures.js` for the paper version. Only `review` and `teach` may use trade words. A test checks this.
+- Seven walks give a Solid clue for every link. The review shows the one nearest to the player's own walk.
+- A low score offers a second try first. The review is one tap further, because it gives the answer away.
+- Case 1 notes are in `docs/NOTES-01.md`, with the list for Vignesh.
+- Printed pages were checked as PDF only, not on a real printer.

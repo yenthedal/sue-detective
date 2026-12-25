@@ -1,0 +1,9 @@
+// The six files on the desk. Only open ones can be played or printed.
+export const CASES = [
+  { number: 1, folder: '01-silent-scan', title: 'The Silent Scan', line: 'The paper said the ground was clear. The street says otherwise.', open: true },
+  { number: 2, title: 'The Pipe That Moved' },
+  { number: 3, title: 'Four Honest Witnesses' },
+  { number: 4, title: 'The Pipe Nobody Owns' },
+  { number: 5, title: 'A Quiet Sunday' },
+  { number: 6, title: 'An Easy Job' },
+];

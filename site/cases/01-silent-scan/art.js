@@ -394,7 +394,7 @@ function crateTop(w, y) { form([[-w, y], [w, y], [w - 4, 2], [-w + 4, 2]], '#8a6
 function diaryBook(text) { // open book, 150 wide, centred on 0,0
   form([[-80, -44], [-4, -38], [0, -34], [4, -38], [80, -44], [82, 40], [4, 46], [0, 50], [-4, 46], [-82, 40]], '#5b3222', { w: 2.2 });
   const pg = f => form([[f * 2, -36], [f * 34, -46], [f * 76, -42], [f * 76, 34], [f * 34, 32], [f * 2, 42]], '#eadcb2', { s: 0, w: 1.6 }); pg(-1); pg(1); line([[0, -36], [0, 42]], 2);
-  if (text) { letters('TUESDAY', -66, -34, 8, { w: 1.1, smooth: 1, jit: .6, color: '#27406b' }); letters('7:00 START', -66, -20, 7.5, { w: 1, smooth: 1, jit: .6, color: '#27406b' }); letters('RAIN. CLAY.', -66, -7, 7, { w: .9, smooth: 1, jit: .6, color: '#27406b' }); letters('WATER. STOP.', -66, 6, 7.5, { w: 1, smooth: 1, jit: .6, color: '#27406b' }); letters('SMALL HOLE', 10, -32, 6.5, { w: 1, color: '#6b3a2a' }); letters('BY HAND:', 10, -21, 6.5, { w: 1, color: '#6b3a2a' }); line([[12, -4], [66, -7]], .9, INK, .5); line([[12, 8], [66, 5]], .9, INK, .5); line([[12, 20], [66, 17]], .9, INK, .5); }
+  if (text) { letters('TUESDAY', -66, -34, 8, { w: 1.1, smooth: 1, jit: .6, color: '#27406b' }); letters('7:00 START', -66, -20, 7.5, { w: 1, smooth: 1, jit: .6, color: '#27406b' }); letters('RAIN. CLAY.', -66, -7, 7, { w: .9, smooth: 1, jit: .6, color: '#27406b' }); letters('9:20 WATER', -66, 6, 7.5, { w: 1, smooth: 1, jit: .6, color: '#27406b' }); letters('SMALL HOLE', 10, -32, 6.5, { w: 1, color: '#6b3a2a' }); letters('BY HAND:', 10, -21, 6.5, { w: 1, color: '#6b3a2a' }); line([[12, -4], [66, -7]], .9, INK, .5); line([[12, 8], [66, 5]], .9, INK, .5); line([[12, 20], [66, 17]], .9, INK, .5); }
   else for (const f of [-1, 1]) for (let i = 0; i < 4; i++) line([[f * 12, -26 + i * 13], [f * 64, -30 + i * 13]], 1.6, '#27406b', .7);
   wash(soft(oval(46, 22, 20, 14, 10, .15)), '#8a5a35', { alpha: .3 }); form([[30, 30], [86, 2], [90, 8], [36, 37], [27, 38]], '#c99a34', { w: 1.6 });
 }
@@ -433,7 +433,13 @@ function spotsOf(S) {
 const grainTile = () => { const t = document.createElement('canvas'); t.width = t.height = 512; const q = t.getContext('2d'), d = q.createImageData(512, 512); for (let i = 0; i < 262144; i++) { const v = 128 + (rnd() - .5) * 78; d.data.set([v + 4, v, v - 7, 255], i * 4); } q.putImageData(d, 0, 0); return t; };
 let tile; const grain = a => { tile ||= grainTile(); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'overlay'; c.globalAlpha = a; c.fillStyle = c.createPattern(tile, 'repeat'); c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); };
 
-export function paintStreet(w, h, dpr = 1) {
+// The same pipe when nobody has hit it, seen through the ground.
+function wholePipe(W, py) {
+  form([[-20, py - 18], [W * .3, py - 16], [W * .7, py - 18], [W + 20, py - 16], [W + 20, py + 18], [W * .6, py + 17], [W * .25, py + 19], [-20, py + 17]], '#6aa3b4', { w: 2.6, pool: .7, h: { ang: .02, gap: 4.5, from: .52, alpha: .65 } });
+  line([[-10, py - 10], [W * .4, py - 9], [W + 10, py - 10]], 3, '#e3f1e4', .7); for (let x = 180; x < W; x += 420) form([[x, py - 22], [x + 24, py - 22], [x + 24, py + 22], [x, py + 22]], '#5b8fa0', { w: 2.2 });
+}
+// dry: the street of the evening that went well
+export function paintStreet(w, h, dpr = 1, dry = false) {
   const S = plan(w, h), { W, H, hy, ey, wide } = S, k = w / W * dpr; seed = 4242; glows.length = bulbs.length = darkWindows.length = 0;
   const A = layer(W, H, k); c = A;
   sky(W, hy); town(W, hy + 4, ...S.hills); street(W, hy, ey);
@@ -442,7 +448,7 @@ export function paintStreet(w, h, dpr = 1) {
   for (const [x, y, q] of S.posts) at(x, y, 1, () => post(q));
   const put = (key, fn) => [S[key][1], () => at(...S[key], fn)];
   [put('stall', stall), put('dig', digger), put('bar', barrier), put('surveyor', surveyor), put('report', report), put('boots', boots), put('scan', scannerCart), put('operator', operator), put('diary', diary), [S.lid[1] - 30, () => { at(...S.lid, lid); at(...S.cart, cart); }]].sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
-  pit(S.pit[0], ey, S.pit[1]); at(S.heap[0], S.heap[1], 1, () => heap(S.heap[2], S.heap[3]));
+  if (dry) wholePipe(W, ey + S.pit[1] * .75); else pit(S.pit[0], ey, S.pit[1]); if (!dry) at(S.heap[0], S.heap[1], 1, () => heap(S.heap[2], S.heap[3]));
   // light
   const s = S.stall[2], lampX = S.stall[0] - 60 * s, lampY = S.stall[1] - 143 * s, lanX = S.bar[0] - 56 * S.bar[2], lanY = S.bar[1] - 62 * S.bar[2], N = layer(W, H, k * .5); c = N;
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#67877f'); g.addColorStop(hy / H, '#77938a'); g.addColorStop(ey / H - .002, '#84998c'); g.addColorStop(ey / H + .002, '#8d8272'); g.addColorStop((ey + (H - ey) * .5) / H, '#544a40'); g.addColorStop(1, '#1c1b19'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -476,3 +482,20 @@ export function figure(dpr = 1) { // the detective, cut out, 290 x 370
   seed = 12; const A = layer(290, 370, dpr); c = A; at(168, 360, 1, detective); return A.canvas;
 }
 export const cartPicture = (dpr = 1) => { seed = 5; const A = layer(150, 120, dpr); c = A; at(64, 114, 1, scannerCart); return A.canvas; };
+
+/* ---------- the evening before ---------- */
+export const cratePicture = (dpr = 1) => { seed = 21; const A = layer(210, 190, dpr); c = A; at(105, 178, 2, () => { crateTop(46, -62); for (let i = 0; i < 7; i++) form(oval(-36 + i * 12, -66 + (i % 2) * 5, 9, 9, 9, .06), pick(['#b9783a', '#a8954a', '#8f9a4c']), { s: 1, w: 1.6 }); }); return A.canvas; };
+export const coverPicture = (open, dpr = 1) => picture(540, 300, dpr, 'road', () => {
+  if (!open) return at(200, 215, 2.6, lid);
+  form(oval(200, 215, 116, 38, 16, .02), '#1b2420', { s: 1, w: 3 }); c.save(); trace(oval(200, 215, 112, 35, 40, 0)); c.clip();
+  form([[60, 224], [340, 216], [340, 246], [60, 254]], '#6aa3b4', { w: 2.4 }); line([[70, 231], [330, 223]], 3, '#e3f1e4', .8); form([[188, 196], [214, 196], [218, 236], [184, 236]], '#8a5a34', { w: 2.2 }); form(oval(201, 194, 34, 10, 12, .03), '#a5542f', { s: 1, w: 2.4 }); line([[170, 194], [232, 194]], 2.4); c.restore();
+  at(370, 150, 2.2, () => { c.rotate(-.5); lid(); });
+}, .3, .2);
+export const digPicture = (depth, dpr = 1) => picture(540, 300, dpr, 'road', () => {
+  form([[-10, 92], [550, 90], [550, 310], [-10, 310]], '#7b5030', { w: 3, pool: 1.6, h: { ang: 1.2, gap: 12, alpha: .3 } }); form([[-10, 78], [550, 76], [550, 102], [-10, 104]], '#4f544c', { w: 2.6 });
+  for (let i = 0; i < 26; i++) form(oval(R(0, 540), R(120, 290), R(4, 11), R(3, 8), 8, .2), pick(['#94866a', '#6b4a30', '#a08b68']), { s: 1, w: 1.3 });
+  if (!depth) return; const b = 90 + depth * 45, w = 78 - depth * 4;
+  form([[180, 74], [360, 74], [270 + w, b - 22], [270 + w * .6, b], [270 - w * .55, b + 2], [270 - w, b - 18]], '#2f2117', { s: 0, w: 3, h: { ang: 1.4, gap: 8, alpha: .4 } });
+  at(420, 80, 1, () => heap(26 + depth * 13, 12 + depth * 10));
+  if (depth > 2) { c.save(); trace([[180, 74], [360, 74], [270 + w, b - 22], [270 + w * .6, b], [270 - w * .55, b + 2], [270 - w, b - 18]]); c.clip(); form(oval(270, 252, 38, 34, 14, .02), '#6aa3b4', { s: 1, w: 3 }); line([[250, 234], [262, 226], [280, 226]], 3.5, '#e3f1e4', .9); c.restore(); }
+}, .4, .1);

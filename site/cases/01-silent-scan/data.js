@@ -38,4 +38,41 @@ export default {
     nearly: ['Nearly there', '{detective.short} nods slowly. "Most of it stands up. One leg of the table is short."'],
     cold: ['The trail goes cold', '"So has my tea," says {detective.short}. "Luckily, both can be warmed up. Go round once more."'],
   },
+  // Only the review and the facilitator's papers use the working words of the trade.
+  review: {
+    idea: '"Not found" does not mean "not there".',
+    term: 'In subsurface utility engineering (SUE) this is about the limits of detection. A good report says what the scan could not see, and a trial hole checks it.',
+    says: {
+      chain: { all: '"Four links, all pulling the same way," says {detective.short}. "And not a villain among them."', some: '"What you have holds," says {detective.short}. "There is a gap in it, that is all. Look."', wrong: '"One of these came in from the rain," says {detective.short}. "It happens. Everybody was saying it."' },
+      walk: { same: '"I would have walked it the same way," says {detective.short}. "Perhaps slower. There was tea."', differ: '"Five visits, eight doors," says {detective.short}. "Here is where I would have knocked instead."' },
+      trust: 'You trusted each clue exactly as far as it could carry you.',
+      idea: '{detective.short} folds the report. "Everybody told the truth, you know. It just got shorter each time."',
+    },
+    visits: {
+      scan: 'it shows for itself where the machine stops seeing.',
+      boots: 'wet clay is the reason the picture went grey, and it is still on the boots.',
+      report: 'only the page itself shows how far its words went.',
+      surveyor: 'honest, but it is one memory of one long day. The page says it in ink.',
+      lid: 'iron in the road, in line with the break. It cannot remember it wrongly.',
+      tea: 'a true story, but still a story. The cover she talks about can be touched.',
+      diary: 'what was not written down is there for everybody to see.',
+      operator: 'fair and honest, but it is one person\'s word. The diary was kept at the time.',
+    },
+  },
+  rewind: {
+    intro: 'The rain climbs back into the clouds. It is the evening before. You may change one thing.',
+    choices: [
+      { id: 'word', title: 'Change one word in the report', act: 'word', words: ['No', 'utilities', 'present.'], change: 2, to: 'found.', wrong: 'That word is doing its job. Try another.', after: 'The operator reads "none found" and asks, "Found how far down?" Nobody can say, so nobody digs until somebody can.' },
+      { id: 'cover', title: 'Lift the iron cover', act: 'cover', after: 'A valve needs a pipe. They draw its line along the street in chalk, and the digger works around it.' },
+      { id: 'hole', title: 'Dig one small hole by hand', act: 'hole', after: 'Everybody comes to look at the pipe. The digger starts late, and in the right place.' },
+    ],
+    dry: 'The pipe stays whole. The market opens in the morning.',
+    end: '"Three ways to stop a flood," says {detective.short}, "and none of them clever. Somebody only had to ask."',
+  },
+  // For the person who leads the session.
+  teach: {
+    plan: [['The call and the practice yard', 2], ['Five visits', 6], ['Evidence board', 3], ['Review', 2], ['Rewind: change one decision', 2]],
+    questions: ['Who in this story told a lie? If nobody did, where did the mistake get in?', 'The report was one tidy page. What would you have added to it, in one line?', 'When did you last read "nothing found" as "nothing there"?'],
+    ideas: [['The machine must have been broken.', 'It showed clear echoes near the top. It worked, and it had a limit.'], ['A signed report is a promise that the ground is empty.', 'It says what one method found on one day.'], ['More scanning would have fixed it.', 'The same machine in the same wet clay goes grey at the same place. A different kind of look was needed.']],
+  },
 };
