@@ -1,0 +1,75 @@
+// Story and clues of Case 6. Everything here is invented. Nothing before the accusation says who caused it.
+export default {
+  number: 6,
+  title: 'An Easy Job',
+  who: 'A small job on a sunny corner. Who puts the helmet on?',
+  name: 'Name on the helmet, if you like',
+  goal: 'Put up one lamp before the spring festival.',
+  goal2: 'Find out what went wrong on this corner.',
+  call: [
+    'The phone rings. It is the client, and she is in a very good mood.',
+    '"One small lamp, right at the sweet shop. The band is already rehearsing. You have six spare days. Every day that is left over is a box of sweets for you."',
+    'You are the boss today. It is an easy job.',
+  ],
+  practice: { title: 'First, find the tuba', text: 'The corner stands on a turning table. Pull it round, then tap the tuba player.', turn: 'Your turn. Pull the corner round and find the tuba.', done: 'Poooom. The band says hello.', help: 'Pull the corner to turn it. Tap the one who is waving.' },
+  // Six moments. Both signs look the same. The client says the same thing whatever is chosen.
+  moments: [
+    { id: 'check', who: 'The foreman', spot: [36, 118], text: '"The hole for the lamp goes here. What do we go by?"', care: 'Order a proper check', short: "Use last year's drawing", client: 'Lovely weather for a lamp!' },
+    { id: 'worker', who: 'An old man on the bench', spot: [-113, 246], text: '"I worked on this street once. There is something about that corner..."', care: 'Stop and listen', short: '"Later, please"', client: 'The drummer says hello. He says it loudly.' },
+    { id: 'marks', who: 'The painter', spot: [252, 100], text: '"It rained last night. My paint marks are gone."', care: 'Mark again', short: 'Work from memory', client: 'Rain is good for the flowers. How is my lamp?' },
+    { id: 'spot', who: 'The digger driver', spot: [-236, 104], text: '"This one spot here. I am not sure about it."', care: 'Open a small hole by hand', short: 'Trust your feeling', client: 'I have ordered the sweets. They smell wonderful.' },
+    { id: 'handover', who: 'The evening crew', spot: [106, -238], text: '"Good evening! We take over now. Anything we should know?"', care: 'Write it down and walk the site', short: 'Shout it across the road', client: 'The band has learned a second song.' },
+    { id: 'scrape', who: 'The digger driver', spot: [-40, 104], text: '"The bucket scraped something. No leak. It looks fine."', care: 'Report it', short: 'Cover it', client: 'Tomorrow is the day. I am so excited!' },
+  ],
+  finish: { title: 'The lamp is lit', some: 'The client claps. The band plays both songs. Here is your bonus.', none: 'The client claps. The band plays both songs. There are no spare days left, and nobody minds.', go: 'Go home' },
+  later: 'Six months later',
+  call2: {
+    near: ['It is {detective.name} on the phone.', '"The autumn festival opens this morning, and I am standing on a corner with a sweet shop. A crew was about to dig here. Something in the file made them stop, just in time."', '"Nobody is hurt. I would still like to know how it came so close. Come and look at it with me?"'],
+    dry: ['It is {detective.name} on the phone.', '"The autumn festival opened this morning. At ten o\'clock every tap in the street ran dry. The soup is off. The band has gone home."', '"Nobody is hurt. Something has gone wrong on this street. Come and look at it with me?"'],
+    flood: ['It is {detective.name} on the phone.', '"The autumn festival opened this morning. At ten o\'clock the street filled with water. The tuba floated as far as the bus stop."', '"Nobody is hurt. Something has gone wrong on this street. Come and look at it with me?"'],
+  },
+  places: [
+    { id: 'check', place: 'The plan in the window', spot: [272, -2], short: ["Last year's date. Somebody has written \"good enough\" in the corner.", 'The pen was a good one. The letters lean to the right, in a hurry.'], care: ['A fresh check, with a date. The pipe at the corner is on it, in blue.', 'Somebody has drawn a small sun beside it.'] },
+    { id: 'worker', place: 'The bench', spot: [-113, 246], short: ['"I wanted to tell them about the bend in the pipe. Later, please, they said. I waited for an hour."', 'He is feeding the pigeons. They listen very well.'], care: ['"I told them about the bend in the pipe. They wrote it down. They even gave me a sweet."', 'He still has the paper it was wrapped in.'] },
+    { id: 'marks', place: 'The road by the shop', spot: [252, 100], short: ['No paint. The ground was marked once, before the rain, and never again.', 'One blue drop is left under the kerb.'], care: ['Blue paint, done twice. The second coat is from after the rain.', 'A child has turned one of the lines into a fish.'] },
+    { id: 'spot', place: 'The long patch', spot: [-236, 104], short: ['One long patch. No sign that somebody opened this spot to look first.', 'The asphalt here is a little darker, and a little lower.'], care: ['Beside the patch is a small neat square. Somebody looked first, by hand.', 'The edges are as straight as a cake.'] },
+    { id: 'handover', place: 'The crew van', spot: [106, -238], short: ['A recording on the radio. A voice shouts across the road: "It is fine! Just dig by the lamp!" Then a drum.', 'The rest of the tape is the band. They are getting better.'], care: ['One page, two names, and a sketch of a walk around the site.', 'The sketch shows the sweet shop twice.'] },
+    { id: 'scrape', place: 'The foot of the lamp', spot: [-40, 104], short: ['A blue splinter, pressed into the earth. Nobody wrote about it.', 'It is as long as a finger.'], care: ['A report with a time on it: "Small scrape. Please look." And a stamp: "Looked at. Repaired."', 'Somebody has added: "Thank you for telling us."'] },
+  ],
+  causes: [
+    { id: 'spot', text: 'There was doubt about one spot, and nobody opened it to look' },
+    { id: 'check', text: 'An old drawing was used, and nobody checked the ground first' },
+    { id: 'scrape', text: 'The digger touched something, and it was covered' },
+    { id: 'worker', text: 'An old man had something to say, and nobody had time' },
+    { id: 'handover', text: 'The evening crew got a shout instead of a page' },
+    { id: 'marks', text: 'The paint was gone, and the work went on from memory' },
+  ],
+  board: { title: 'The evidence board', found: 'What is on the corner', ask: 'What went wrong here?', how: 'Choose every card that happened on this street. It can be one, or many, or none.', done: 'Show {detective.short} the cards' },
+  mirror: { title: 'One card is still face down', near: '"Now the last one," says {detective.short}. "Who did all this work?"', dry: '"Now the last one," says {detective.short}. "Whose street is this?"', flood: '"Now the last one," says {detective.short}. "Whose street is this?"', turn: 'Turn the card over', solo: 'You.', team: 'All of you.', line: '{detective.short} says nothing for a while. Then he holds the umbrella over you too.' },
+  endings: {
+    closed: ['Case closed', '"You named every one of them," says {detective.short}. "I have known that to take people twenty years."'],
+    nearly: ['Nearly there', '"Most of them," says {detective.short}. "There is one more round the back. It does not bite."'],
+    cold: ['Not quite yet', '"This corner has a back side too," says {detective.short}. "Mine has. Shall we go round once more? I brought sweets."'],
+    clean: 'No shortcuts to name',
+    cleanLine: '"There is nothing here to name," says {detective.short}. "I looked twice. I am not used to that."',
+  },
+  // Only the review and the facilitator's papers use the working words of the trade.
+  review: {
+    idea: 'Accidents are often built from small, reasonable shortcuts, including our own.',
+    term: 'In subsurface utility engineering (SUE) this is about damage prevention: investigate before design, ask the people who know, keep the marks alive, open a test hole where there is doubt, hand over in writing, and report every strike.',
+    quote: '"Everyone in this trade has a street like this one, {player}. The good ones go back and look."',
+    why: {
+      check: 'The drawing was there, and the sun was out.', worker: 'He looked as if it would be a long story.', marks: 'The marks had been there only yesterday.', spot: 'The feeling had been right many times before.', handover: 'It was late, and the road was between you.', scrape: 'There was no leak. It really did look fine.',
+    },
+    days: { near: 'The street never closed. The notes had done their work.', dry: 'The days that were saved in spring were paid back in autumn.', flood: 'The days that were saved in spring were paid back in autumn, with interest.' },
+    chair: '{detective.short} gets up and pushes his own chair across the room. "Try it. It squeaks, but it is a good chair. I think it is yours."',
+  },
+  rewind: { button: 'Go back to that spring', title: 'Back to the corner', intro: 'Here are your signs. Turn one round, then watch the street again.', none: 'You left no sign to turn round. This is the street you built.', near: 'The autumn festival opens, and nothing happens. The band plays both songs. Then it plays them again.', dry: 'The water does not come up any more. But the taps are still dry.', flood: 'The street still fills with water. A little later than before.', end: '"Look at that," says {detective.short}. "Nobody will ever know. That is how it looks when it goes right."' },
+  teach: {
+    plan: [['The call and the tuba', 1], ['Run the job: six decisions', 4], ['Six months later: five places', 5], ['The board and the last card', 2], ['Review', 2], ['Rewind: turn a sign round', 1]],
+    paper: 'Do not tell the players that the two parts belong together. Keep the second sheet back until part 1 is over. Part 1: read the six moments aloud. The team ticks one sign for each on the job sheet. Say nothing about any choice. Count the sweets. Then collect the job sheet. Part 2: for each moment take the card that fits what they ticked, A for the careful sign and B for the shortcut. Put the other card away. Lay the six cards out with the words down. The team opens five. Then they choose the cause cards. Last of all, give the job sheet back to them. That is the mirror.',
+    rewind: 'Let the team change one tick at a time and read what happens now: 0 or 1 shortcut, a near miss. 2 or 3, the street loses its water. 4 to 6, the street floods.',
+    questions: ['Which of the six signs would you have taken on a real Friday afternoon? Why?', 'Nobody said anything when you chose. When would you have wanted somebody to say something?', 'Which street of your own would you like to go back and look at?'],
+    ideas: [['Accidents are caused by careless people.', 'Every sign here had a good reason. It is the pile that hurts, not one person.'], ['It went well, so it was right.', 'The lamp was lit in spring in every version of this story.'], ['Careful means late.', 'Six careful choices fit into the six spare days.']],
+  },
+};

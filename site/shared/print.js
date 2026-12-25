@@ -12,6 +12,8 @@ else {
   const foot = name => el('p', { class: 'foot' }, `{game.title}, case ${data.number}: ${data.title}. ${name}. Draft. The story is invented.`);
   const paper = (name, cls, ...parts) => el('section', { class: `paper ${cls}` }, parts, foot(name));
   const list = (items, tag = 'ul') => el(tag, {}, items.map(i => el('li', {}, i))), table = (cls, heads, rows) => el('table', { class: cls }, el('thead', {}, el('tr', {}, heads.map(h => el('th', {}, h)))), el('tbody', {}, rows.map(r => el('tr', {}, r.map(d => el('td', {}, d))))));
+  // A case may bring its own sheets, when it does not work like the others.
+  const standard = () => {
   const scene = art.scenePicture(), truth = data.causes.filter(c => c.link).sort((a, b) => a.link - b.link), wrong = data.causes.filter(c => !c.link), name = id => data.visits.find(v => v.id === id).place;
 
   const sheet = paper('Scene sheet', '', el('h1', {}, data.title), data.call.map(p => el('p', {}, p)),
@@ -40,13 +42,16 @@ else {
     el('p', {}, data.teach.paper),
     el('h2', {}, 'Rewind: change one decision'), el('p', {}, data.teach.rewind), list(data.rewind.choices.map(c => `${c.title}. ${c.after}`)),
     el('h2', {}, 'Three questions to talk about'), list(data.teach.questions, 'ol'), el('h2', {}, 'Common wrong ideas'), list(data.teach.ideas.map(i => i.join(' '))), el('h2', {}, 'A low score?'), el('p', {}, data.endings.cold[1]));
+  return [sheet, clues, causes, extra, score, lead, guide];
+  };
+  const sheets = art.sheets ? art.sheets({ el, paper, list, table, data }) : standard();
 
   // keep the labels on the picture apart
   const apart = () => { const done = []; for (const t of [...document.querySelectorAll('.scene span')].sort((a, b) => a.offsetTop - b.offsetTop)) { let top = t.offsetTop; const l = t.offsetLeft - t.offsetWidth / 2; for (const d of done) if (l < d.r + 3 && d.l < l + t.offsetWidth + 3 && top < d.b + 2 && d.t < top + t.offsetHeight + 2) top = d.b + 3; t.style.top = `${top / t.parentNode.clientHeight * 100}%`; done.push({ l, r: l + t.offsetWidth, t: top, b: top + t.offsetHeight }); } };
 
   document.title = fill(`{game.title}: ${data.title}, printed`);
   const run = players => { document.body.classList.toggle('players', players); print(); };
-  app.replaceChildren(el('div', { class: 'tools' }, el('h1', {}, `${data.title}, on paper`), el('button', { class: 'btn', onclick: () => run(true) }, 'Print the players\' sheets'), el('button', { class: 'btn', onclick: () => run(false) }, 'Print everything'), el('a', { class: 'btn', href: 'index.html' }, 'Back to the office'), el('p', {}, 'A4, one side. The last two sheets are for the leader and give the answer away.')),
-    el('div', { class: 'scroll' }, sheet, clues, causes, extra, score, lead, guide));
+  app.replaceChildren(el('div', { class: 'tools' }, el('h1', {}, `${data.title}, on paper`), el('button', { class: 'btn', onclick: () => run(true) }, 'Print the players\' sheets'), el('button', { class: 'btn', onclick: () => run(false) }, 'Print everything'), el('a', { class: 'btn', href: 'index.html' }, 'Back to the office'), el('p', {}, art.note ?? 'A4, one side. The last two sheets are for the leader and give the answer away.')),
+    el('div', { class: 'scroll' }, sheets));
   apart(); document.body.dataset.ready = 'yes';
 }

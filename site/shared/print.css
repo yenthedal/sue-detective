@@ -32,3 +32,5 @@ table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; } th, td { bo
 .look-street { --head: Lilita, sans-serif; font: 11pt/1.35 B612, sans-serif; }
 @media screen { .players .leader { display: none; } }
 @media print { body { background: none; } .tools { display: none; } .paper { margin: 0; } .players .leader { display: none; } .players .paper.last { break-after: auto; } }
+/* case 6: tick boxes and corner cards */
+.tick { display: inline-block; width: 5mm; height: 5mm; border: .5mm solid #000; margin-right: 2mm; vertical-align: -1mm; } .job td { font-size: 10pt; vertical-align: top; } .look-street .scene canvas { max-height: 78mm; object-fit: contain; } .look-street .fold { height: 76mm; } .look-street .plain { display: grid; place-items: center; text-align: center; } .look-street .fold > div + div { display: block; } .mark { font-weight: 700; text-align: right; margin: 0; } .look-street .fold canvas { height: 41mm; margin-bottom: 2mm; } .look-street .clue { margin: 0 0 1mm; }

@@ -6,12 +6,13 @@ Branch: `cases`. One step at a time. Stop after each step and wait for confirmat
 - [x] 2. Playable Case 1 with simple graphics: `site/`.
 - [x] 3. Full art, animation, sound and help for Case 1.
 - [x] 4. Review, rewind, print version, office page and notes. Accepted.
-- [ ] 5. Cases 2 to 6, one at a time (sample pictures are already made, see below)
-  - [x] Case 2. Waiting for confirmation before Case 3.
-  - [ ] Case 3
-  - [ ] Case 4
-  - [ ] Case 5
-  - [ ] Case 6
+- [x] 5. Cases 2 to 6. Asked for in one go ("complete all other cases").
+  - [x] Case 2
+  - [x] Case 3
+  - [x] Case 4
+  - [x] Case 5
+  - [x] Case 6
+- [ ] 6. Look by the project owner, then the technical check by Vignesh. All six cases stay "Draft" until then. The questions are at the end of each `docs/NOTES-0N.md`.
 
 ## Look of each case
 See all six in `samples.html`. Each picture is `samples/case-N.html`. Screenshots in `docs/screenshots/`.
@@ -56,3 +57,10 @@ Case 6 has a second look for its part 2: `samples/case-6.html?later`. Never show
 - `print.js` now takes its case-specific lines from `teach.paper` and `teach.rewind`.
 - Case 2 notes are in `docs/NOTES-02.md`, with the list for Vignesh.
 - Not tried on a real phone or printer, and nobody has listened to the sounds.
+
+## Notes from Cases 3 to 6
+- Case 3: ask and compare four witnesses under one lamp. Case 4: slide files across a table, then a decision with a seal. Case 5: turn a season wheel, then put five moments in order. Each has its own `docs/NOTES-0N.md`.
+- Case 6 does not use `game.js`, because it has two parts. Its course is in its own `main.js`; the turning corner is `corner.js` (drawn live) and `stage.js`. It brings its own paper sheets through `sheets()` in `pictures.js`.
+- Case 6 has a surprise. Do not describe it in titles, links, the office page or messages to players. A test guards the game text.
+- Checked in a browser at 360 px, laptop and projector, alone, as a team and as a class, by keyboard, with calm movement and with sound off. Printed pages checked as PDF.
+- Not tried: a real phone, a real printer, real players, and nobody has listened to the sounds.

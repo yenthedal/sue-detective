@@ -5,5 +5,5 @@ export const CASES = [
   { number: 3, folder: '03-four-honest-witnesses', title: 'Four Honest Witnesses', line: 'Everybody passed on the warning. Everybody told the truth.', open: true },
   { number: 4, folder: '04-pipe-nobody-owns', title: 'The Pipe Nobody Owns', line: 'Water, gas and the city agree on one thing: it is not theirs.', open: true },
   { number: 5, folder: '05-quiet-sunday', title: 'A Quiet Sunday', line: 'Nobody has touched this street for years. So why today?', open: true },
-  { number: 6, title: 'An Easy Job' },
+  { number: 6, folder: '06-easy-job', title: 'An Easy Job', line: 'Finish a small job before the festival.', open: true },
 ];
