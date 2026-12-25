@@ -2,23 +2,39 @@ import { el, fill } from '../../shared/text.js';
 import { VISITS, BEST, scoreCase, verdict } from '../../shared/score.js';
 import { board } from '../../shared/board.js';
 import data from './data.js';
-import { ICONS, HAND } from './icons.js';
+import { settings, onSettings } from '../../shared/settings.js';
+import { guide, openHelp, helpOpen } from '../../shared/help.js';
+import { HAND } from './hand.js';
 import { lab } from './lab.js';
+import { makeStage } from './stage.js';
+import { closeUp, figure, teaGlass } from './art.js';
+import { begin, play, weather } from './noises.js';
 
 const app = document.getElementById('app'), live = document.getElementById('say');
 const say = text => { live.textContent = ''; requestAnimationFrame(() => { live.textContent = fill(text); }); };
 document.title = fill(`Case ${data.number}: ${data.title} | {game.title}`);
 
 const MINUTES = 6;
-let state, tool = null, clock = null, handTimer = null;
+let state, tool = null, clock = null, hand = null, redo = null, jobs = [];
+const dpr = Math.min(2, devicePixelRatio || 1);
 const fresh = players => ({ players, seen: [], who: {}, sorts: {}, picks: [], left: MINUTES * 60 });
 const team = () => state.players > 1, turn = () => state.seen.length % state.players + 1, visitsLeft = () => VISITS - state.seen.length;
 
+const stage = makeStage(() => redo?.());
+onSettings(v => document.documentElement.classList.toggle('calm', v.calm));
+const after = (ms, fn) => jobs.push(setTimeout(fn, settings.calm ? 0 : ms));
+
+// Any tap ends a running movement at once. The first tap also starts the sound.
+addEventListener('pointerdown', e => { begin(); app.style.setProperty('--x', `${e.clientX}px`); app.style.setProperty('--y', `${e.clientY}px`); for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().iterations !== Infinity) try { a.finish(); } catch { /* endless */ } }, true);
+addEventListener('keydown', begin, true);
+
 function show(name, ...parts) {
-  tool?.stop(); tool = null; clearInterval(clock); clearTimeout(handTimer);
-  app.className = name; app.replaceChildren(...parts); scrollTo(0, 0);
+  tool?.stop(); tool = null; hand?.stop(); hand = null; redo = null; clearInterval(clock); jobs.forEach(clearTimeout); jobs = [];
+  document.body.classList.toggle('out', name === 'street' || name === 'closing');
+  app.className = name; app.replaceChildren(...parts, name !== 'street' && name !== 'closing' ? el('button', { class: 'btn round corner', 'aria-label': 'Help', onclick: () => help() }, '?') : ''); scrollTo(0, 0);
   const head = app.querySelector('h1'); if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
 }
+const useTool = t => { tool = t; t.start(); };
 const sheet = (title, ...parts) => el('main', { class: 'page' }, el('section', { class: 'sheet' }, el('h1', {}, title), parts));
 const btn = (text, onclick, main) => el('button', { class: main ? 'btn main' : 'btn', onclick }, text);
 
@@ -31,44 +47,61 @@ function start() {
     el('div', { class: 'row' }, [2, 3, 4, 5].map(n => btn(`${n} players`, () => begin(n)))),
     el('p', { class: 'small' }, 'Case 1. About 12 minutes. Draft: the story is invented and its technical content is not yet checked.')));
 }
-function call() { show('call', sheet('The call', data.call.map(p => el('p', {}, p)), el('div', { class: 'row' }, btn('Take the case', yard, true)))); }
+function call() {
+  const guest = figure(dpr * 1.4); guest.classList.add('visitor');
+  show('call', sheet('The call', data.call.map(p => el('p', {}, p)), el('div', { class: 'row' }, btn('Take the case', () => { play.pick(); yard(); }, true))));
+  app.querySelector('.page').prepend(guest);
+}
 
 function yard() {
-  const note = el('p', { class: 'note', 'aria-live': 'polite' }, 'Three old things are buried in this sand. Find them.');
+  const note = el('p', { class: 'note', 'aria-live': 'polite' }, 'Watch once, or tap to start.');
   const go = btn('Skip to the street', street);
-  tool = null; const t = lab({ site: data.sites.yard, onChange: r => {
-    note.textContent = r.found === r.total ? 'All three. You can drive it.' : `${r.found} of ${r.total} found.${r.covered > 0 || r.found ? '' : ' Turn the dial to look lower, then push again.'}`;
+  const t = lab({ site: data.sites.yard, demo: true, onDemoEnd: () => { note.textContent = 'Your turn. Three old things are buried in this sand. Find them.'; }, onChange: r => {
+    note.textContent = r.found === r.total ? 'All three. You can drive it.' : `${r.found} of ${r.total} found.`;
     if (r.found === r.total) { go.textContent = 'Go to the street'; go.classList.add('main'); }
   } });
   show('yard', el('main', { class: 'page' }, el('section', { class: 'sheet wide' }, el('h1', {}, 'First, a minute in the yard'), el('p', {}, 'Push the scanner along the sand. Turn the dial to look lower.'), t.node, note, el('div', { class: 'row' }, go))));
-  tool = t;
+  useTool(t);
 }
 
 /* ---------- the street ---------- */
 const time = s => s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Time is up';
 function street() {
-  const left = visitsLeft(), tick = el('span', { class: 'clock' }, time(state.left));
-  const hand = el('div', { class: 'hand', svg: HAND });
-  const places = data.visits.map(v => {
-    const been = state.seen.includes(v.id);
-    return el('button', { class: `place p-${v.id}${been ? ' been' : ''}`, onclick: () => visit(v) }, el('span', { class: 'pic', svg: ICONS[v.id] }), el('span', { class: 'tag' }, v.place, been && el('small', {}, team() ? ` seen by player ${state.who[v.id]}` : ' visited')));
-  });
+  if (!stage.scene) return after(60, street);
+  const left = visitsLeft(), tick = el('span', { class: 'clock' }, time(state.left)), scene = el('main', { class: 'scene' });
   const status = left ? `${left} of ${VISITS} visits left` : 'No visits left';
-  show('street', el('header', { class: 'bar' }, el('h1', { class: 'goal' }, data.goal), el('span', { class: 'left' }, status), tick, el('button', { class: 'btn round', 'aria-label': 'Help', onclick: help }, '?')),
-    el('main', { class: 'scene' }, el('div', { class: 'sky' }), el('div', { class: 'road' }), el('div', { class: 'ground' }), el('div', { class: 'break', 'aria-hidden': 'true' }), places, left === VISITS && hand),
+  show('street', el('header', { class: 'bar' }, el('h1', { class: 'goal' }, data.goal), el('span', { class: 'left' }, status), tick, el('button', { class: 'btn round', 'aria-label': 'Help', onclick: () => help(true) }, '?')), scene,
     el('footer', { class: 'bar' }, el('p', {}, left ? (team() ? `Choose together. Player ${turn()} goes to look.` : 'Tap a place to visit it.') : 'Time to put it all together.'), btn('Open the evidence board', left ? early : boardScreen, !left)));
-  clock = setInterval(() => { if (state.left > 0) { state.left--; tick.textContent = time(state.left); if (!state.left) say('Time is up. Finish your thought, then open the board.'); } }, 1000);
-  handTimer = setTimeout(() => hand.classList.add('show'), 900);
+  const lay = () => {
+    const k = stage.unit(), { spots } = stage.scene;
+    scene.style.height = stage.height() + 'px';
+    scene.replaceChildren(...data.visits.map(v => {
+      const been = state.seen.includes(v.id), s = spots[v.id];
+      return el('button', { class: been ? 'place been' : 'place', style: `left:${(s.x - s.w / 2) * k}px;top:${(s.y - s.h) * k}px;width:${s.w * k}px;height:${s.h * k}px`, onclick: () => { play.pick(); visit(v); } }, el('span', { class: 'tag' }, v.place, been && el('small', {}, team() ? `player ${state.who[v.id]}` : 'visited')));
+    }));
+    // keep every label on the screen and clear of the others
+    const done = [];
+    for (const tag of [...scene.querySelectorAll('.tag')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)) {
+      const r = tag.getBoundingClientRect(), dx = Math.max(6 - r.left, Math.min(0, innerWidth - 6 - r.right)); let dy = 0;
+      for (const q of done) if (r.left + dx < q.right + 4 && q.left < r.right + dx + 4 && r.top + dy < q.bottom + 3 && q.top < r.bottom + dy + 3) dy = q.bottom + 4 - r.top;
+      tag.style.marginLeft = `${dx}px`; tag.style.marginTop = `${dy}px`; done.push({ left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy });
+    }
+    hand?.stop(); if (left) hand = guide(scene, HAND, () => data.visits.filter(v => !state.seen.includes(v.id)).map(v => [spots[v.id].x * k - 8, (spots[v.id].y - spots[v.id].h * 0.35) * k]), { first: left === VISITS ? 900 : 5000 });
+  };
+  lay(); redo = lay;
+  clock = setInterval(() => { if (helpOpen() || state.left <= 0) return; state.left--; tick.textContent = time(state.left); if (!state.left) say('Time is up. Finish your thought, then open the board.'); }, 1000);
 }
 function early() {
   const n = visitsLeft();
   show('ask', sheet('Open the board now?', el('p', {}, `You still have ${n} ${n === 1 ? 'visit' : 'visits'}. Once the board is open, the street is closed.`), el('div', { class: 'row' }, btn('Keep looking', street, true), btn('Open the board', boardScreen))));
 }
-function help() {
-  show('ask', sheet('How it works', el('p', {}, 'The clock is stopped while you read this.'),
-    el('ol', {}, el('li', {}, `Visit ${VISITS} of the 8 places.`), el('li', {}, 'On the board, choose up to four links in the chain of causes.'), el('li', {}, 'For each link say how sure you are: Proven, Likely or Guess. Honest marks score best.')),
-    team() && el('p', {}, 'Team: only one player sees each clue, then tells the others from memory.'),
-    el('div', { class: 'row' }, btn('Back to the street', street, true), btn('Try the scanner in the yard', yard), btn('Facilitator: go to the board', boardScreen))));
+function help(outside) {
+  tool?.skip?.();
+  openHelp({
+    demo: () => lab({ site: data.sites.yard, demo: true }),
+    steps: [`Visit ${VISITS} of the 8 places on the street. The clock is stopped while you read this.`, ...(state && team() ? ['Only one player sees each clue, then tells the others from memory.'] : []), 'The scanner: push it along, turn the dial to look lower.', 'On the board, choose up to four links in the chain of causes.', 'For each link say how sure you are: Proven, Likely or Guess. Honest marks score best.'],
+    actions: outside ? [['Practise in the yard', yard], ['Facilitator: go to the board', boardScreen]] : [],
+  });
 }
 
 function visit(v) {
@@ -84,30 +117,53 @@ function clue(v) {
   const isNew = !state.seen.includes(v.id), who = turn();
   if (isNew) { state.who[v.id] = who; state.seen.push(v.id); }
   const next = isNew && team() ? () => told(v, who) : street, text = [el('p', { class: 'finding' }, v.clue), el('p', {}, v.found)];
-  const out = el('div', { class: 'row' }, btn(isNew && team() ? 'Fold it away' : 'Back to the street', next, !v.lab));
-  if (!v.lab || !isNew) return show('visit', sheet(v.who || v.place, el('div', { class: 'big', svg: ICONS[v.id] }), text, out));
+  if (v.lab && isNew) return scan(v, next, text);
+  const leave = btn(isNew && team() ? 'Fold it away' : isNew ? 'Pin it and go on' : 'Back to the street', () => { if (isNew) play.pin(); next(); }, true), open = btn(v.who ? 'Listen' : 'Turn it over', () => flip(), true);
+  const back = el('div', { class: 'side back' }, el('h1', {}, v.who || v.place), text), card = el('div', { class: `card${v.who ? ' person' : ''}` }, el('div', { class: 'side front' }, v.lab ? '' : closeUp(v.id, dpr * 1.2), el('span', { class: 'label' }, v.who || v.place)), back);
+  const flip = () => { if (card.classList.contains('over')) return; card.classList.add('over'); v.who ? play.tap() : play.turn(); back.inert = false; open.replaceWith(leave); leave.focus({ preventScroll: true }); say(v.clue); };
+  back.inert = true; card.addEventListener('click', flip);
+  show('visit', el('main', { class: 'page' }, card, el('div', { class: 'row middle' }, open)));
+  if (v.lab || !isNew) { card.classList.add('over'); back.inert = false; open.replaceWith(leave); }
+}
+function scan(v, next, text) {
   const paper = el('div', { class: 'print', hidden: true }, text), hint = el('p', { class: 'note' }, 'Push it along the market street, all the way, as deep as the dial goes.');
-  const open = () => { if (!paper.hidden) return; paper.hidden = false; hint.hidden = true; out.firstChild.classList.add('main'); out.children[1]?.remove(); say(v.clue); };
-  out.append(btn('Read the printout', open)); out.firstChild.hidden = true;
-  const reveal = () => { open(); out.firstChild.hidden = false; };
-  out.children[1].onclick = reveal;
+  const leave = btn(team() ? 'Fold it away' : 'Pin it and go on', () => { play.pin(); next(); }, true); leave.hidden = true;
+  const read = btn('Read the printout', () => reveal());
+  const reveal = () => { if (!paper.hidden) return; paper.hidden = false; hint.hidden = true; read.remove(); leave.hidden = false; play.turn(); say(v.clue); };
   const t = lab({ site: data.sites.street, onChange: r => { if (r.covered > 0.75) reveal(); } });
-  show('visit', el('main', { class: 'page' }, el('section', { class: 'sheet wide' }, el('h1', {}, v.place), hint, t.node, paper, out))); tool = t;
+  show('visit', el('main', { class: 'page' }, el('section', { class: 'sheet wide' }, el('h1', {}, v.place), hint, t.node, paper, el('div', { class: 'row' }, leave, read)))); useTool(t);
 }
 function told(v, who) { show('ask', sheet(`Player ${who}, tell the others`, el('p', {}, `What did you find at: ${v.place}? From memory, no peeking.`), el('div', { class: 'row' }, btn('I have told them', street, true)))); }
 
 /* ---------- board and result ---------- */
 function boardScreen() {
-  show('boarding', el('main', { class: 'page' }, el('h1', {}, team() ? 'The evidence board, open for everybody' : 'The evidence board'), board({ data, state, say, onDone: result })));
+  show('boarding', el('main', { class: 'page' }, el('h1', {}, team() ? 'The evidence board, open for everybody' : 'The evidence board'), board({ data, state, say, onDone: judge, noise: play })));
 }
+// The street answers first: rain, lamps, tea, stamp. Then the sheet with the score.
+function judge() {
+  const v = verdict(scoreCase(state.picks, state.seen, data).score);
+  if (v !== 'closed') return result();
+  const words = el('p', { class: 'words', 'aria-live': 'polite' }, 'The rain stops.'), cup = el('div', { class: 'cup' }, teaGlass(false, false, dpr), el('div', { class: 'stream' }), el('div', { class: 'tea' }, teaGlass(true, false, dpr)));
+  const on = btn('See the result', result, true), low = el('div', { class: 'low' }, words, on);
+  show('closing', el('main', {}, el('h1', { class: 'hidden-text' }, 'Case closed'), cup, low));
+  stage.rain(0); weather(0.04);
+  const n = stage.lampCount(), step = 2600 / n; for (let i = 1; i <= n; i++) after(1400 + i * step, () => { stage.light(i); if (i % Math.ceil(n / 14) === 1 || n < 14) play.lamp(Math.floor(i * 14 / n)); });
+  after(1500, () => { words.textContent = 'The market lamps come on, one by one.'; });
+  after(4500, () => { words.textContent = 'The tea stall owner pours a cup.'; cup.classList.add('pour'); play.pour(); });
+  after(6600, () => { app.firstChild.append(el('div', { class: 'stamp big' }, 'Case closed')); play.stamp(); });
+}
+function dusk() { stage.rain(1); stage.light(0); weather(1); }
 function result() {
   const { score, rows } = scoreCase(state.picks, state.seen, data), v = verdict(score), [title, line] = data.endings[v];
-  const again = () => { state = fresh(state.players); street(); };
+  const again = () => { dusk(); state = fresh(state.players); street(); };
   const why = r => { const c = data.causes.find(c => c.id === r.id); return el('li', { class: r.holds ? 'holds' : 'falls' }, el('h3', {}, c.text), el('p', {}, r.holds ? (r.mark === r.honest ? `Holds, and ${label(r.mark)} was honest. +3` : `Holds, but from what you saw the honest mark was ${label(r.honest)}, not ${label(r.mark)}. +2`) : `Does not hold. ${c.why} ${r.points}`)); };
   const details = el('div', { hidden: v === 'cold' }, el('h2', {}, 'Your chain'), el('ul', { class: 'causes' }, rows.map(why)), rows.filter(r => r.holds).length < 4 && el('p', {}, `${4 - rows.filter(r => r.holds).length} of the four links ${rows.filter(r => r.holds).length === 3 ? 'is' : 'are'} still missing.`));
-  const row = el('div', { class: 'row' }, btn(v === 'closed' ? 'Play again' : 'Go round again', again, true), btn('New players', start));
+  const row = el('div', { class: 'row' }, btn(v === 'closed' ? 'Play again' : 'Go round again', again, true), btn('New players', () => { dusk(); start(); }));
   if (v === 'cold') row.append(btn('See my chain first', e => { details.hidden = false; e.currentTarget.remove(); }));
-  show('result', sheet(title, el('p', { class: 'score' }, `${score} of ${BEST}`), el('p', {}, line), details, row));
+  const guest = figure(dpr * 1.4); guest.classList.add('visitor');
+  const mark = v === 'cold' ? el('div', { class: 'coldcup' }, teaGlass(true, true, dpr)) : el('div', { class: 'stamp' }, title);
+  show('result', sheet(title, mark, el('p', { class: 'score' }, `${score} of ${BEST}`), el('p', {}, line), details, row)); app.querySelector('.page').prepend(guest);
+  if (v === 'closed') { stage.rain(0); stage.light(stage.lampCount()); } else if (v === 'nearly') after(450, play.stamp); else after(300, play.cold);
 }
 const label = m => ({ proven: 'Proven', likely: 'Likely', guess: 'Guess' })[m];
 
