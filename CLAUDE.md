@@ -50,13 +50,13 @@ export const GAME = { title: "SUE Detective" };
 ## Each case is its own world
 Cases share hidden code only. Colours, lettering, layout, camera view, main action, sound and transitions must all differ. Each case has its own style.css.
 Avoid the generic AI look: no purple or neon gradients, glass panels, grids of rounded white cards, emoji as art, default fonts, or faceless cartoon people.
-Start from real material: paper, rust, clay, rain, wood, tracing film, photographs. Use our own photos and sketches from `art-source/` first, then CC0 art. List every source in CREDITS.md.
+Start from real material: paper, rust, clay, rain, wood, tracing film, photographs. There are no photos, scans, sketches or sounds to start from: make all art and sound ourselves, in code (SVG, canvas, Web Audio). List anything that comes from elsewhere in CREDITS.md.
 
 ## Animation and sound
 - Clues are picked up, turned over, pinned and tied with string. Everything has weight.
 - Each case has its own background sound. Closing a case has a satisfying stamp and a short celebration that suits the story.
 - Low scores get a kind, funny line and a second try.
-- Tapping skips any animation. Include mute and "reduce motion". Make sounds in code or use CC0 files.
+- Tapping skips any animation. Include mute and "reduce motion". Make all sounds in code.
 
 ## Technical rules
 - Plain HTML, CSS and JavaScript modules. No build step, login, tracking, paid tools or CDN.
@@ -96,4 +96,5 @@ How it works, why it is needed, the idea, minute plan, three discussion question
 - [ ] PROGRESS.md updated
 
 ## Working style
+Work one step at a time. Stop after each step and wait for my confirmation.
 Commit and push after each small working part. Edit only what changes. Do not print whole files. Do not use subagents. If the same problem fails 3 times, note it and move on.
