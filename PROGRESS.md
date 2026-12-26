@@ -12,7 +12,8 @@ Branch: `cases`. One step at a time. Stop after each step and wait for confirmat
   - [x] Case 4
   - [x] Case 5
   - [x] Case 6
-- [ ] 6. Look by the project owner, then the technical check by Vignesh. All six cases stay "Draft" until then. The questions are at the end of each `docs/NOTES-0N.md`.
+- [x] 6. All six cases accepted by the project owner ("Accept all cases").
+- [ ] 7. Technical check by Vignesh. All six cases stay "Draft" until then. The questions are at the end of each `docs/NOTES-0N.md`.
 
 ## Look of each case
 See all six in `samples.html`. Each picture is `samples/case-N.html`. Screenshots in `docs/screenshots/`.
