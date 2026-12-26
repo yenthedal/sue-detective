@@ -65,3 +65,8 @@ Case 6 has a second look for its part 2: `samples/case-6.html?later`. Never show
 - Case 6 has a surprise. Do not describe it in titles, links, the office page or messages to players. A test guards the game text.
 - Checked in a browser at 360 px, laptop and projector, alone, as a team and as a class, by keyboard, with calm movement and with sound off. Printed pages checked as PDF.
 - Not tried: a real phone, a real printer, real players, and nobody has listened to the sounds.
+
+## Website
+- Public link: `https://yenthedal.github.io/sue-detective/` (GitHub Pages, from `main`). The top `index.html` sends people to `site/`.
+- `_config.yml` keeps the notes, tests and samples off the website. They can still be read in the GitHub project while it is public.
+- Printed sheets: `site/leaders.html`. No page for players links to it, and a test guards this.

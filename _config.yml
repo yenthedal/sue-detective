@@ -1,0 +1,2 @@
+# GitHub Pages: only the start page and the game folder go on the website. Notes and answers stay out.
+exclude: [docs, tests, samples, samples.html, sample.html, CLAUDE.md, PROGRESS.md, CREDITS.md, package.json]

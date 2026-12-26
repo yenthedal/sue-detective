@@ -5,7 +5,7 @@ import { bestPaths } from './path.js';
 
 // Paper version of a case, made from the same data.js as the screen version.
 const app = document.getElementById('app'), wanted = Number(new URLSearchParams(location.search).get('case') || 1), entry = CASES.find(c => c.number === wanted && c.open);
-if (!entry) app.replaceChildren(el('div', { class: 'tools' }, el('h1', {}, 'That case is not on the shelf yet.'), el('a', { class: 'btn', href: 'index.html' }, 'Back to the office')));
+if (!entry) app.replaceChildren(el('div', { class: 'tools' }, el('h1', {}, 'That case is not on the shelf yet.'), el('a', { class: 'btn', href: 'leaders.html' }, 'Back to the leader page')));
 else {
   const [{ default: data }, art] = await Promise.all([import(`../cases/${entry.folder}/data.js`), import(`../cases/${entry.folder}/pictures.js`)]);
   document.body.classList.add(`look-${art.fonts || 'typed'}`); document.body.style.setProperty('--bright', art.bright || 1.3); await document.fonts.load(`20px ${art.face || 'Elite'}`); await document.fonts.ready;
@@ -51,7 +51,7 @@ else {
 
   document.title = fill(`{game.title}: ${data.title}, printed`);
   const run = players => { document.body.classList.toggle('players', players); print(); };
-  app.replaceChildren(el('div', { class: 'tools' }, el('h1', {}, `${data.title}, on paper`), el('button', { class: 'btn', onclick: () => run(true) }, 'Print the players\' sheets'), el('button', { class: 'btn', onclick: () => run(false) }, 'Print everything'), el('a', { class: 'btn', href: 'index.html' }, 'Back to the office'), el('p', {}, art.note ?? 'A4, one side. The last two sheets are for the leader and give the answer away.')),
+  app.replaceChildren(el('div', { class: 'tools' }, el('h1', {}, `${data.title}, on paper`), el('button', { class: 'btn', onclick: () => run(true) }, 'Print the players\' sheets'), el('button', { class: 'btn', onclick: () => run(false) }, 'Print everything'), el('a', { class: 'btn', href: 'leaders.html' }, 'Back to the leader page'), el('p', {}, art.note ?? 'A4, one side. The last two sheets are for the leader and give the answer away.')),
     el('div', { class: 'scroll' }, sheets));
   apart(); document.body.dataset.ready = 'yes';
 }
