@@ -1,6 +1,6 @@
 # Progress
 
-Branch: `cases`. One step at a time. Stop after each step and wait for confirmation.
+Branch: `main` (built on `cases`, moved to `main` when all six cases were accepted). One step at a time. Stop after each step and wait for confirmation.
 
 - [x] 1. Sample picture: `sample.html`, screenshots in `docs/screenshots/`. Look accepted ("its ok").
 - [x] 2. Playable Case 1 with simple graphics: `site/`.
@@ -13,7 +13,7 @@ Branch: `cases`. One step at a time. Stop after each step and wait for confirmat
   - [x] Case 5
   - [x] Case 6
 - [x] 6. All six cases accepted by the project owner ("Accept all cases").
-- [ ] 7. Technical check by Vignesh. All six cases stay "Draft" until then. The questions are at the end of each `docs/NOTES-0N.md`.
+- [ ] 7. Technical check by Vignesh. All six cases stay "Draft" until then. All 30 points are on one page: `docs/for-vignesh.html`, made by `node docs/make-check-page.mjs` from the notes and the cases.
 
 ## Look of each case
 See all six in `samples.html`. Each picture is `samples/case-N.html`. Screenshots in `docs/screenshots/`.
