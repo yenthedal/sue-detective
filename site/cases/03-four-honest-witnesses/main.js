@@ -1,5 +1,4 @@
 import { el } from '../../shared/text.js';
-import { VISITS } from '../../shared/score.js';
 import { settings } from '../../shared/settings.js';
 import { createGame } from '../../shared/game.js';
 import { guide } from '../../shared/help.js';
@@ -34,11 +33,11 @@ createGame(data, play, g => {
     // You sit at the table. Four people opposite, four things in front of you.
     field({ tick, status, hint, open, visit }) {
       const table = el('main', { class: 'room' }), left = g.left(), n = strips().length; let hand, was = '';
-      const slate = el('aside', { class: 'slate' }, el('h1', { class: 'goal' }, data.goal), el('div', { class: 'glasses', role: 'img', 'aria-label': status }, Array.from({ length: VISITS }, (_, i) => el('i', { class: i < left ? '' : 'used' }))), el('span', { class: 'left' }, status), tick, el('p', {}, hint), !g.team() && n > 0 && g.btn(`Compare the words (${n})`, compare), open, g.helpButton());
+      const slate = el('aside', { class: 'slate' }, el('h1', { class: 'goal' }, data.goal), el('div', { class: 'glasses', role: 'img', 'aria-label': status }, Array.from({ length: g.visits() }, (_, i) => el('i', { class: i < left ? '' : 'used' }))), el('span', { class: 'left' }, status), tick, el('p', {}, hint), !g.team() && n > 0 && g.btn(`Compare the words (${n})`, compare), open, g.helpButton());
       function build() {
         const w = table.clientWidth, h = table.clientHeight, now = `${w}x${h}`; if (!w || now === was) return; was = now; const { canvas, spots } = room(w, h, dpr), seen = g.state.seen;
         table.replaceChildren(canvas, el('div', { class: 'lamp', 'aria-hidden': 'true' }), ...data.visits.map(v => { const s = spots[v.id], pw = Math.max(64, s.w), top = s.y - s.h / 2, been = seen.includes(v.id); return el('button', { class: `place${been ? ' been' : ''}`, style: `left:${s.x - pw / 2}px;top:${top}px;width:${pw}px;height:${s.tag - top + 34}px`, onclick: () => visit(v) }, el('span', { class: 'tag' }, v.place, been && el('small', {}, g.team() ? `player ${g.state.who[v.id]}` : v.who ? 'heard' : 'seen'))); }));
-        hand?.stop(); if (left) hand = guide(table, HAND, () => data.visits.filter(v => !seen.includes(v.id)).map(v => [spots[v.id].x - 8, spots[v.id].y]), { first: left === VISITS ? 900 : 5000 });
+        hand?.stop(); if (left) hand = guide(table, HAND, () => data.visits.filter(v => !seen.includes(v.id)).map(v => [spots[v.id].x - 8, spots[v.id].y]), { first: left === g.visits() ? 900 : 5000 });
       }
       let later; const watch = new ResizeObserver(() => { clearTimeout(later); if (!was) build(); else later = setTimeout(build, 200); });
       return { nodes: [slate, table], start() { build(); watch.observe(table); }, stop() { hand?.stop(); watch.disconnect(); clearTimeout(later); } };

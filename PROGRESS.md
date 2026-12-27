@@ -70,3 +70,10 @@ Case 6 has a second look for its part 2: `samples/case-6.html?later`. Never show
 - Public link: `https://yenthedal.github.io/sue-detective/` (GitHub Pages, from `main`). The top `index.html` sends people to `site/`.
 - `_config.yml` keeps the notes, tests and samples off the website. They can still be read in the GitHub project while it is public.
 - Printed sheets: `site/leaders.html`. No page for players links to it, and a test guards this.
+
+## Playing with several phones and several teams
+- First page of Cases 1 to 5: "Everybody has a phone". `site/shared/own.js`. The phones never talk to each other: each player gets a share of the five visits, and a 4-letter code carries what was seen to the phone with the board. No server, no login.
+- Case 6 stays on one phone for each team, because its decisions follow each other.
+- In Case 3 the exact words kept on the other phones do not travel with the code. The players tell them.
+- `site/scores.html`: points of up to 12 teams for the big screen, kept only on that device. `site/how.html`: how to play, for every mode.
+- Checked with three phones at once in a browser for all five cases. Not tried with real phones.

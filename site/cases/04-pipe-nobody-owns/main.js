@@ -1,5 +1,4 @@
 import { el } from '../../shared/text.js';
-import { VISITS } from '../../shared/score.js';
 import { settings } from '../../shared/settings.js';
 import { createGame } from '../../shared/game.js';
 import { guide } from '../../shared/help.js';
@@ -34,11 +33,11 @@ createGame(data, play, g => {
 
     field({ tick, status, hint, open: button, visit }) {
       const table = el('main', { class: 'hearing' }), left = g.left(), cost = el('span', { class: 'cost' }), count = () => { cost.textContent = `Work has stopped. ${teas(360 - g.state.left)} teas so far.`; }; let hand, was = '', timer; count();
-      const bar = el('aside', { class: 'bar' }, el('h1', { class: 'goal' }, data.goal), el('div', { class: 'stamps', role: 'img', 'aria-label': status }, Array.from({ length: VISITS }, (_, i) => el('i', { class: i < left ? '' : 'used' }))), el('span', { class: 'left' }, status), tick, cost, el('p', {}, hint), button, g.helpButton());
+      const bar = el('aside', { class: 'bar' }, el('h1', { class: 'goal' }, data.goal), el('div', { class: 'stamps', role: 'img', 'aria-label': status }, Array.from({ length: g.visits() }, (_, i) => el('i', { class: i < left ? '' : 'used' }))), el('span', { class: 'left' }, status), tick, cost, el('p', {}, hint), button, g.helpButton());
       function build() {
         const w = table.clientWidth, h = table.clientHeight, now = `${w}x${h}`; if (!w || now === was) return; was = now; const { canvas, spots } = hearing(w, h, dpr), seen = g.state.seen, k = spots.clock;
         table.replaceChildren(canvas, el('i', { class: 'second', 'aria-hidden': 'true', style: `left:${k.x}px;top:${k.y}px;height:${k.r * 0.66}px` }), ...data.visits.map(v => { const s = spots[v.id], pw = Math.max(56, s.w), top = s.y - s.h / 2, been = seen.includes(v.id); return el('button', { class: `place${been ? ' been' : ''}`, style: `left:${s.x - pw / 2}px;top:${top}px;width:${pw}px;height:${Math.max(48, s.tag - top)}px`, onclick: () => visit(v) }, el('span', { class: 'tag' }, v.place, been && el('small', {}, g.team() ? `player ${g.state.who[v.id]}` : 'opened'))); }));
-        hand?.stop(); if (left) hand = guide(table, HAND, () => data.visits.filter(v => !seen.includes(v.id)).map(v => [spots[v.id].x - 8, spots[v.id].y]), { first: left === VISITS ? 900 : 5000 });
+        hand?.stop(); if (left) hand = guide(table, HAND, () => data.visits.filter(v => !seen.includes(v.id)).map(v => [spots[v.id].x - 8, spots[v.id].y]), { first: left === g.visits() ? 900 : 5000 });
       }
       let later; const watch = new ResizeObserver(() => { clearTimeout(later); if (!was) build(); else later = setTimeout(build, 200); });
       return { nodes: [table, bar], start() { build(); watch.observe(table); timer = setInterval(count, 1000); }, stop() { hand?.stop(); watch.disconnect(); clearTimeout(later); clearInterval(timer); } };

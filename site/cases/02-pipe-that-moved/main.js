@@ -1,5 +1,4 @@
 import { el } from '../../shared/text.js';
-import { VISITS } from '../../shared/score.js';
 import { createGame } from '../../shared/game.js';
 import { guide } from '../../shared/help.js';
 import { HAND } from '../../shared/hand.js';
@@ -29,7 +28,7 @@ createGame(data, play, g => ({
   // The town plan with eight places. A yellow tape shows the way walked so far.
   field({ tick, status, hint, open, visit }) {
     const plan = el('main', { class: 'plan' }), left = g.left(); let hand, seenSize = '';
-    const block = el('aside', { class: 'block' }, el('h1', { class: 'goal' }, data.goal), el('div', { class: 'weights', role: 'img', 'aria-label': status }, Array.from({ length: VISITS }, (_, i) => el('i', { class: i < left ? '' : 'used' }))), el('span', { class: 'left' }, status), tick, el('p', {}, hint), open, g.helpButton());
+    const block = el('aside', { class: 'block' }, el('h1', { class: 'goal' }, data.goal), el('div', { class: 'weights', role: 'img', 'aria-label': status }, Array.from({ length: g.visits() }, (_, i) => el('i', { class: i < left ? '' : 'used' }))), el('span', { class: 'left' }, status), tick, el('p', {}, hint), open, g.helpButton());
     function build() {
       const w = plan.clientWidth, h = plan.clientHeight, now = `${w}x${h}`; if (!w || now === seenSize) return; seenSize = now;
       const { canvas, spots } = planPicture(w, h, dpr), web = draw('svg', { class: 'way', 'aria-hidden': 'true' }), seen = g.state.seen;
@@ -38,7 +37,7 @@ createGame(data, play, g => ({
       plan.replaceChildren(canvas, web, ...places);
       // keep every label on the plan and clear of the others
       const done = [], frame = plan.getBoundingClientRect(); for (const tag of [...plan.querySelectorAll('.tag')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)) { const r = tag.getBoundingClientRect(), dx = Math.max(frame.left + 4 - r.left, Math.min(0, frame.right - 4 - r.right)); let dy = 0; for (const q of done) if (r.left + dx < q.r + 4 && q.l < r.right + dx + 4 && r.top + dy < q.b + 3 && q.t < r.bottom + dy + 3) dy = q.b + 4 - r.top; tag.style.marginLeft = `${dx}px`; tag.style.marginTop = `${dy}px`; done.push({ l: r.left + dx, r: r.right + dx, t: r.top + dy, b: r.bottom + dy }); }
-      hand?.stop(); if (left) hand = guide(plan, HAND, () => data.visits.filter(v => !seen.includes(v.id)).map(v => [spots[v.id].x - 8, spots[v.id].y - 4]), { first: left === VISITS ? 900 : 5000 });
+      hand?.stop(); if (left) hand = guide(plan, HAND, () => data.visits.filter(v => !seen.includes(v.id)).map(v => [spots[v.id].x - 8, spots[v.id].y - 4]), { first: left === g.visits() ? 900 : 5000 });
     }
     let later; const watch = new ResizeObserver(() => { clearTimeout(later); if (!seenSize) build(); else later = setTimeout(build, 200); });
     return { nodes: [plan, block], start() { build(); watch.observe(plan); }, stop() { hand?.stop(); watch.disconnect(); clearTimeout(later); } };

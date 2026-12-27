@@ -1,5 +1,4 @@
 import { el } from '../../shared/text.js';
-import { VISITS } from '../../shared/score.js';
 import { settings } from '../../shared/settings.js';
 import { createGame } from '../../shared/game.js';
 import { guide } from '../../shared/help.js';
@@ -31,8 +30,8 @@ createGame(data, play, g => {
     field({ tick, status, hint, open, visit: go }) {
       const left = g.left(), seen = g.state.seen, garden = view(inBook()), line = years(pinned()), w = wheel({ t: now, finger: false, onTurn: t => { move(t); garden.set(t); line.set(t); } }); let hand;
       const scraps = el('div', { class: 'scraps' }, data.visits.map(v => el('button', { class: `place${seen.includes(v.id) ? ' been' : ''}`, onclick: () => go(v) }, el('span', { class: 'pic' }, shut(v.id, 0.6)), el('span', { class: 'tag' }, v.place, seen.includes(v.id) && el('small', {}, g.team() ? `player ${g.state.who[v.id]}` : 'stuck in')))));
-      const main = el('main', { class: 'spread' }, el('header', { class: 'top' }, el('h1', { class: 'goal' }, data.goal), g.helpButton()), el('div', { class: 'picture' }, garden.node, line.node), el('aside', { class: 'facts' }, el('div', { class: 'glue', role: 'img', 'aria-label': status }, Array.from({ length: VISITS }, (_, i) => el('i', { class: i < left ? '' : 'used' }))), el('span', { class: 'left' }, status), tick, el('p', {}, hint), open), el('div', { class: 'turner' }, w.node, el('small', {}, 'Turn me')), scraps);
-      return { nodes: [main], start() { w.start(); if (left) hand = guide(main, HAND, () => { const r = main.getBoundingClientRect(); return [...scraps.children].filter(b => !b.classList.contains('been')).map(b => { const q = b.getBoundingClientRect(); return [q.left - r.left + q.width / 2 - 8, q.top - r.top + q.height * 0.4]; }); }, { first: left === VISITS ? 900 : 5000 }); }, stop() { hand?.stop(); w.stop(); } };
+      const main = el('main', { class: 'spread' }, el('header', { class: 'top' }, el('h1', { class: 'goal' }, data.goal), g.helpButton()), el('div', { class: 'picture' }, garden.node, line.node), el('aside', { class: 'facts' }, el('div', { class: 'glue', role: 'img', 'aria-label': status }, Array.from({ length: g.visits() }, (_, i) => el('i', { class: i < left ? '' : 'used' }))), el('span', { class: 'left' }, status), tick, el('p', {}, hint), open), el('div', { class: 'turner' }, w.node, el('small', {}, 'Turn me')), scraps);
+      return { nodes: [main], start() { w.start(); if (left) hand = guide(main, HAND, () => { const r = main.getBoundingClientRect(); return [...scraps.children].filter(b => !b.classList.contains('been')).map(b => { const q = b.getBoundingClientRect(); return [q.left - r.left + q.width / 2 - 8, q.top - r.top + q.height * 0.4]; }); }, { first: left === g.visits() ? 900 : 5000 }); }, stop() { hand?.stop(); w.stop(); } };
     },
 
     // Five loose pictures, five places on the page.

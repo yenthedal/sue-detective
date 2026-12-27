@@ -45,6 +45,7 @@ export const GAME = { title: "SUE Detective" };
 ## Solo and team
 - **Solo:** one player does everything.
 - **Team of 2 to 5:** pass one device. Each visit is seen by one player, who then reports it from memory. The board opens for everybody at the end.
+- **Everybody has a phone (Cases 1 to 5):** the five visits are shared out. A short code brings each player's clues to one phone with the board. No server.
 - **Projector:** the facilitator reveals visits chosen by the class.
 
 ## Each case is its own world

@@ -16,4 +16,4 @@ document.getElementById('desk').replaceChildren(
     const inside = [el('span', { class: 'tab' }, `Case ${c.number}`), el('span', { class: 'sketch', 'aria-hidden': 'true', svg: `<svg viewBox="0 0 200 120">${SKETCH[i]}</svg>` }), el('h2', {}, c.title), c.line && el('p', {}, c.line), el('span', { class: 'slip' }, c.open ? 'Open' : 'Not ready yet')], look = `--c:${COLORS[i]};--r:${TURNS[i]}deg`;
     return el('li', {}, c.open ? el('a', { class: 'file', style: look, href: `cases/${c.folder}/index.html` }, inside) : el('div', { class: 'file', style: look }, inside));
   })),
-  el('footer', { class: 'foot' }, el('p', {}, 'All six cases are invented. The open ones are drafts and still have to be checked.'), el('a', { class: 'btn', href: 'credits.html' }, 'Credits')));
+  el('footer', { class: 'foot' }, el('p', {}, 'All six cases are invented. The open ones are drafts and still have to be checked.'), el('a', { class: 'btn', href: 'how.html' }, 'How to play'), el('a', { class: 'btn', href: 'scores.html' }, 'Team scores'), el('a', { class: 'btn', href: 'credits.html' }, 'Credits')));
